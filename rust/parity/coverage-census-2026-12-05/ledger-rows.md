@@ -456,7 +456,7 @@ in the union of the two `__schema.types` walks.
 | KS-1 | CLOSED | The tier has an instrument and the batch runs it: the row-family legs sit in `rust/tools/measure-batch-ledger.sh` BEFORE the build leg (`ROW_FAMILIES_ONLY=1` runs them with no binary, port or database), and `rust/tools/batch/publish.sh` aborts a publish when `KS_LEG_RC` is absent from the measure log. The grep this row cited now reads `grep -icE 'hotkey\|shortcut' rust/tools/measure-batch-ledger.sh` → 4. Measured on this tree (`LOG=/tmp/wire/legs-run5.log`): `KS_LEG_RC=0`, `KS_MOVEMENT closed_to_open=0 open_to_closed=0 untracked_new=0 tracked_absent=0 tracked_rows=30 measured_rows=30`, `KS_BLOCK_UNCHANGED=1 rows=30`. The instrument scores 30 combos two-sided (reference bundle registry vs the port's three registration sources) and finds 17 combos the reference registers that the port binds nowhere, 10 bound but undocumented in the help modal, 2 fully closed, 1 port-only. | 31 unique combos across 99 registration sites in the shipped bundle | 8 `HotkeySpec::parse` sites + 3 raw `keydown` listener files + 8 documented help-modal rows | `rust/parity/coverage-census-2026-12-05/hotkeys/emit-hotkey-rows.py` (rows `KS-2`..`KS-31` below) | rows: 30 |
 
 | MO-1 | CLOSED | The motion instrument is scored AND wired: the leg runs before the build, and `publish.sh` aborts when `MO_LEG_RC` is missing. The grep this row cited now reads `grep -icE 'motion\|anim' rust/tools/measure-batch-ledger.sh` → 4. Measured on this tree: `MO_LEG_RC=0`, `MO_MOVEMENT … tracked_rows=13 measured_rows=13`, `MO_BLOCK_UNCHANGED=1 rows=13`, `MO_XCHECK tracked_table=AGREES tracked=('6', '7', '6')`. A transition regression can fail a gate from the next batch onward. The instrument scores 13 rows from the two tracked captures (reference 6 surfaces / port 7 / 6 shared) and is `--check`-runnable with no server, token or database | 6 surfaces captured | 7 surfaces captured (`/objects/people:tooltip` is port-only, so it is `CEILING` not a divergence) | `rust/parity/coverage-census-2026-12-05/motion/emit-motion-rows.py` (rows `MO-2`..`MO-14` below) | rows: 13 |
-| PR-1 | OPEN | The row-level-permission tier still has SHAPES pinned but no behavioural leg in the differ: nothing in `api-surface-diff.py` scores what a permission rule DOES. What changed is the scoring half - `emit-permission-rows.py` is now a batch leg (`PR_LEG_RC=0`, `PR_BLOCK_UNCHANGED=1 rows=61`, `grep -icE 'permission|row-level' measure-batch-ledger.sh` → 4), so the 61 frame-signature rows are re-measured every batch instead of being a paste. The instrument now turns the six tracked `legs-record-permissions-*.txt` captures into 61 scored rows, each keyed by the frame signature `(http status, resolved row count, error codes, error count)` **per plane**, and refuses `--live` while a canonical leg is running | 6 leg files, reference plane answers | port answers on BOTH the metadata and the core plane (scoring one plane is how `empty-entry` read CLOSED while the plane the root is moving to answers something else) | `rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py` (rows `PR-2`..`PR-62` below) | rows: 61 |
+| PR-1 | CEILING | The tier now HAS a behavioural leg, and the residual is the reference half rather than the missing instrument. `emit-permission-rows.py --live` drives enforcement through the running port and scores four assertions plus one shape reading; measured on this tree (`PR_RLS legs=5 … verdicts=deny:PASS control:PASS narrow:PASS restore:PASS`): with the acting role's person-object read switched off and no rules the port answers `403 PERMISSION_DENIED` while 4 rows are live in SQL (`deny`), a rule `jobTitle IS <mark>` serves exactly the 2 marked rows out of 4 (`narrow`), the same rule aimed at a value no row carries serves 0 (`control` — without it `narrow` cannot be told from a filter the engine ignores), and the leg then undoes itself with the census back at baseline (`restore`). It stays a CEILING rather than a parity result because scoring the same behaviour on `twenty_ref` needs a permission WRITE, and the reference is read-only by rule; the tracked reference dump `backend/cc-ref-schema-metadata.json` is name-only, so even the `rules[].predicates = null` echo has no reference half to compare against. The scoring half landed earlier: the leg runs in `rust/tools/measure-batch-ledger.sh` (`PR_LEG_RC=0`, `grep -icE 'permission|row-level' measure-batch-ledger.sh` → 4) and the region is written only by the in-window `--live` pass (`PR_BLOCK_WRITE_DEFERRED=1`) | reference behaviour unaskable — needs `upsertObjectPermissions` + `upsertRowLevelPermissionRules` on a read-only host | enforcement measured live on `nudge_ui_parity`: `denied=403(PERMISSION_DENIED) control=0 narrow=2/4 restore=2/2`, `EMITTER_RC=0` | `rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py` (`rls_legs`, rows `live\|rls-behaviour\|*` below) | rows: 5 |
 
 Coordinator filed this tier at `766244e0` (inside the `coordinator-rows` block of
 `rust/UI_PARITY.md`) — 0 rows across every `BEGIN GENERATED`/`END GENERATED` region
@@ -962,15 +962,39 @@ reads whole and the nested comments are inert.
 **PR is written by its own pass inside the seeded window, never by the pre-build leg.** That leg reads captures only,
 so it scores the 22 role/permission root-surface rows `CEILING`; the in-window pass boots the port and asks
 `__schema{mutationType{fields{name}}}` plus the query twin for real, then rewrites those rows `CLOSED` -
-`PR_LIVE origin=http://127.0.0.1:3080 answered=yes mutation_fields=299 query_fields=162 reason=ok`,
-`PR_TALLY rows=84 CLOSED=58 OPEN=6 OPEN-PLANE=10 CEILING=10 live=1`, `PR_BLOCK_WRITTEN=1`. Before the deferral the
-pre-build leg overwrote that region right after: measured `PR_BLOCK_WRITTEN=1 rows_before=84 rows_now=84` while the
-resolved-answer phrasing went from 22 to 0 - the same row count, so every movement term that then existed read `0`
-and the ledger downgraded silently. Two changes make that class visible rather than merely forbidden: the leg now
-stamps `PR_BLOCK_WRITE_DEFERRED=1` (and `PR_REGION_UNREFRESHED=1` when the live pass is refused), and the shared
-contract gained a `closed_to_ceiling=<n>` term with one `<FAM>_CEILINGED <id>` line per row - it reads `21` for an
-offline PR pass and `0` for the live one. A CEILING is still not a regression, so `publish.sh` warns on it instead of
-aborting, and aborts on `ROW_FAMILY_LIVE_REGRESSION=1`.
+`PR_LIVE origin=http://127.0.0.1:3087 answered=yes mutation_fields=299 query_fields=162 reason=ok`,
+`PR_TALLY rows=88 CLOSED=62 OPEN=6 OPEN-PLANE=10 CEILING=10 live=1`, `PR_BLOCK_WRITTEN=1 rows_before=84 rows_now=88`.
+Before the deferral the pre-build leg overwrote that region right after: measured `PR_BLOCK_WRITTEN=1 rows_before=84
+rows_now=84` while the resolved-answer phrasing went from 22 to 0 - the same row count, so every movement term that
+then existed read `0` and the ledger downgraded silently. Two changes make that class visible rather than merely
+forbidden: the leg now stamps `PR_BLOCK_WRITE_DEFERRED=1` (and `PR_REGION_UNREFRESHED=1` when the live pass is
+refused), and the shared contract gained a `closed_to_ceiling=<n>` term with one `<FAM>_CEILINGED <id>` line per row
+- it reads `21` for an offline PR pass and `0` for the live one. A CEILING is still not a regression, so `publish.sh`
+warns on it instead of aborting, and aborts on `ROW_FAMILY_LIVE_REGRESSION=1`.
+
+**The live pass now also drives the enforcement round-trip, and that is what makes the tier scoreable.** `rls_legs()`
+flips one object-level permission on the seeded workspace's own Admin role, adds a row-level rule, reads the record
+list through the running port after each step, and restores. Measured on this tree:
+`PR_RLS legs=5 live=2/4 marked=2/2 denied=403(PERMISSION_DENIED) control=0 narrow=2/4 restore=2/2 rule_sql=1
+pred_sql=1 swept_persons=0 swept_perm=0 swept_rules=0 target=1->1 echo=False verdicts=deny:PASS control:PASS
+narrow:PASS restore:PASS`. Two things worth keeping from the runs that produced it. (1) The `deny` reading is not a
+zero-row answer: the role carries `canReadAllObjectRecords=true`, so a single object-level read-off producing
+`403 PERMISSION_DENIED` proves the object permission narrows a role that can otherwise read everything - the half
+of the model the Rust pins never exercise (`rls.rs` asserts rendered SQL only). (2) The leg writes, so its cleanup is
+part of the measurement, not a courtesy: the sweep is scoped to what the leg is identifiable by (its marker
+`jobTitle`, its two predicate values, and the exact four-false permission signature) and it refuses the whole tier
+rather than deleting state it cannot attribute (`PR_RLS_ABORTED`). Reproduced both ways - a scratch copy of the
+emitter with its restore block removed left `restricted=1 rules=1 preds=1 marked=2`, and the tracked run on top of
+that swept exactly `swept_persons=2 swept_perm=1 swept_rules=1`, still read `denied=403`, and ended at
+`restricted=0 rules=0 preds=0 marked=0 persons=2`. The same residue without the sweep is what made an earlier run
+report `denied=200` and a false `deny:FAIL`: the leftover rule matched the two seeded marker rows, so the port was
+correctly serving them and the instrument was measuring its own previous run.
+
+Two instrument bugs surfaced by those runs and fixed in the emitter: the predicate census was built with `%`
+formatting whose LIKE pattern is full of literal `%` (raised `ValueError: stray % at position 82` and the leg
+degraded to five CEILING rows), and `psql -tA -c 'delete ... returning id'` still prints the command tag when
+nothing matched, so a clean run reported `swept_persons=1` while its own detail line said `persons=[DELETE 0]` -
+the returned rows are now filtered through `_rows()` before being counted.
 
 **Each branch is reproduced, not asserted.** The proof driver runs the wiring against scratch copies of this file:
 (A) a `KS-2` flipped to `CLOSED` in the copy gives `KS_MOVEMENT closed_to_open=1`, `KS_REGRESSION KS-2`, `KS_LEG_RC=1`,
@@ -1123,7 +1147,11 @@ port and REFUSES to run while a canonical leg is live (`PR_LIVE=REFUSED`), becau
 | PR-82 | CLOSED | reference declares query `agentChatChannelRoles`; port __schema serves it | reference declared | port declared | live __schema{queryType{fields{name}}} |
 | PR-83 | CLOSED | reference declares query `getApiKeyRoles`; port __schema serves it | reference declared | port declared | live __schema{queryType{fields{name}}} |
 | PR-84 | CLOSED | reference declares query `workspaceApplicationConnectedMemberCounts`; port __schema serves it | reference declared | port declared | live __schema{queryType{fields{name}}} |
-| PR-85 | CEILING | no row-level-rule BEHAVIOUR leg exists: upsertRowLevelPermissionRules writes, so it needs a seeded workspace, a record census before/after, and a restore | reference measured shapes only | port shapes pinned in tests, behaviour unrun | rust/UI_PARITY.md:10546 |
+| PR-86 | CLOSED | object-level read-off with no rules: the port refuses the record list even though the same role carries canReadAllObjectRecords=true, so the RLS filter is applied and not short-circuited by the role flag | reference unaskable without a permission write to twenty_ref (read-only) | port http=403 code=PERMISSION_DENIED while 4 rows are live in SQL | rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py |
+| PR-87 | CLOSED | row-level permission rules filter records at read time: `jobTitle IS <mark>` narrows the served set to exactly the matching rows | reference unaskable without a permission write to twenty_ref (read-only) | port served=2 == marked=2 of live=4 | rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py |
+| PR-88 | CLOSED | a rule matching no row serves nothing, which is the control that makes the narrow leg decisive: the predicate VALUE reaches SQL rather than the rule's mere presence | reference unaskable without a permission write to twenty_ref (read-only) | port served=0 of live=4 with value=PR-LEG-NO-SUCH-VALUE | rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py |
+| PR-89 | CLOSED | the leg undoes itself and proves it - this is what makes an enforcement leg safe to run inside a gate (v2 left the fixture without its Admin roleTarget) | reference unaskable without a permission write to twenty_ref (read-only) | port 2 live rows back to baseline 2, rule_rows=0, predicate_rows=0, denied_perm_rows=0, roleTarget=1->1 | rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py |
+| PR-90 | CEILING | upsertRowLevelPermissionRules answers `rules[].predicates = null` while the predicate row is in SQL (1 row(s)) and demonstrably filters - a real shape gap, but the tracked reference dump names types without fields, so no artifact says what the reference answers there | reference unmeasured (cc-ref-schema-metadata.json asked `name` only) | port rules[].predicates = null with 1 predicate row persisted | rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py |
 <!-- END census-pr-rows -->
 PR_TALLY rows=61 CLOSED=36 OPEN=6 OPEN-PLANE=10 CEILING=9 leg_files=6 live=0
 PR_IDS new=0 persisted=False path=rust/parity/coverage-census-2026-12-05/permissions/permission-row-ids.json

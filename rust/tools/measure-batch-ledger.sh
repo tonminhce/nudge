@@ -146,7 +146,7 @@ for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR
       >"$rows_out" 2>"$leg_err"
   fi
   leg_rc=$?
-  grep -hE "^${fam}_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED)" "$rows_out" "$leg_err" >>"$LOG"
+  grep -hE "^${fam}_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|RLS)" "$rows_out" "$leg_err" >>"$LOG"
   say "${fam}_LEG_RC=$leg_rc"
   case "$leg_rc" in
     0) : ;;
@@ -389,7 +389,7 @@ if [ "${PR_LIVE_PASS:-1}" = 1 ]; then
       python3 "$ROW_DIR/permissions/emit-permission-rows.py" --live \
       --json "$ROW_DIR/permissions/pr-rows.json" --ledger "$ROW_LEDGER_PATH" ) >"$live_out" 2>"$live_err"
   live_rc=$?
-  grep -hE '^PR_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|LIVE)' "$live_out" "$live_err" >>"$LOG"
+  grep -hE '^PR_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|LIVE|RLS)' "$live_out" "$live_err" >>"$LOG"
   say "PR_LIVE_LEG_RC=$live_rc"
   case "$live_rc" in
     0) : ;;

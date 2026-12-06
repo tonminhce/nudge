@@ -48,7 +48,7 @@ grep -q '^BIN_FRESH=1' "$MEASURE_LOG" || { echo "ABORT: BIN_FRESH is not 1 — a
 # ledger-grammar defect in this batch's own tooling, so it also warns rather than aborting - the published rows
 # simply stay as they were, which is stale but not wrong.
 echo "== row-family legs =="
-grep -E '^(KS|MO|PR)_(LEG_RC|LEG_ABSENT|MOVEMENT|VERDICT|REGRESSION|CEILINGED|ROW_NO_LONGER_EMITTED|BLOCK_)' "$MEASURE_LOG" || echo "ROW_FAMILY_STAMPS=0 - the instrument did not run the legs, so this batch has no UI/engine reading"
+grep -E '^(KS|MO|PR)_(LEG_RC|LEG_ABSENT|MOVEMENT|VERDICT|REGRESSION|CEILINGED|RLS|ROW_NO_LONGER_EMITTED|BLOCK_)' "$MEASURE_LOG" || echo "ROW_FAMILY_STAMPS=0 - the instrument did not run the legs, so this batch has no UI/engine reading"
 rf_line=$(grep -m1 '^ROW_FAMILY_LEGS=' "$MEASURE_LOG" || true)
 rf_reg=$(printf '%s' "$rf_line" | sed -nE 's/.*ROW_FAMILY_REGRESSION=([0-9]+).*/\1/p')
 rf_unj=$(printf '%s' "$rf_line" | sed -nE 's/.*ROW_FAMILY_UNJUDGED=([0-9]+).*/\1/p')

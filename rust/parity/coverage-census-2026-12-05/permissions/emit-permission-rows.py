@@ -348,11 +348,10 @@ def live_legs(asked_live):
     """The legs no tracked capture covers: the port's role/permission root surface, and RLS behaviour.
 
     Reads the port origin and token from the environment the batch already exports; never writes to the
-    reference. The RLS leg is intentionally NOT automated here - upsertRowLevelPermissionRules persists
-    rows, so it needs its own seeded workspace plus a before/after record census and a restore, which is
-    the thing PR-1 says is missing. It is emitted as a CEILING naming exactly that.
+    reference. The RLS behaviour rows come from `rls_legs()` below, which drives the enforcement round-trip
+    against the seeded port and restores everything it wrote.
 
-    The KEY SET IS CONSTANT: 15 mutations + 7 queries + the RLS ceiling, whether or not a port answered.
+    The KEY SET IS CONSTANT: 15 mutations + 7 queries + the five RLS legs, whether or not a port answered.
     A row whose answer is unavailable is `CEILING` with the reason, never a missing row. This is deliberate
     (batch rule 5 - assert a property, not a snapshot): an earlier shape returned the two `live|schema`
     placeholders when no origin was set and 22 per-name rows when one was, so the region would grow and
@@ -360,11 +359,6 @@ def live_legs(asked_live):
     """
     origin = __import__("os").environ.get("NUDGE_PORT_ORIGIN") if asked_live else None
     token_file = __import__("os").environ.get("NUDGE_PORT_TOKEN_FILE", "/tmp/nudge-token-mine.json")
-    rls = {"key": "live|rls-behaviour", "state": "CEILING",
-           "note": "no row-level-rule BEHAVIOUR leg exists: upsertRowLevelPermissionRules writes, so "
-                   "it needs a seeded workspace, a record census before/after, and a restore",
-           "reference": "measured shapes only", "port": "shapes pinned in tests, behaviour unrun",
-           "anchor": "rust/UI_PARITY.md:10546"}
     anchor_ref = "rust/parity/coverage-census-2026-12-05/backend/cc-ref-schema-metadata.json"
     muts = None
     qrys = None
@@ -412,7 +406,339 @@ def live_legs(asked_live):
                                 f"{'serves it' if has else 'does not declare it'}",
                         "reference": "declared", "port": "declared" if has else "absent",
                         "anchor": "live __schema{%sType{fields{name}}}" % kind})
-    out.append(rls)
+    out.extend(rls_legs(asked_live, origin, token_file))
+    return out
+
+
+RLS_MARK = "PR-LEG-MARK"          # the jobTitle this leg owns; nothing else in the fixture carries it
+RLS_UNMATCHED = "PR-LEG-NO-SUCH-VALUE"
+RLS_LEGS = ("deny", "narrow", "control", "restore", "predicate-echo")
+RLS_ANCHOR = "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py"
+
+
+def _pg(db, statement):
+    """One SQL call through the tracked resolver. The URL is never retyped here: AGENTS.md keeps one Postgres
+    on one port and `pg-shared.sh` is the only place that knows it. `-tAc` keeps the reading a bare string."""
+    proc = subprocess.run(["sh", "-c", '. "$1" && nudge_psql "$2" -tAc "$3"', "sh",
+                           str(REPO / "rust/tools/pg-shared.sh"), db, statement],
+                          capture_output=True, text=True)
+    return (proc.stdout or "").strip(), (proc.stderr or "").strip()
+
+
+TAG_RE = re.compile(r"^(DELETE|UPDATE|INSERT|SELECT) \d+$")
+
+
+def _rows(text):
+    """Real returned rows only. `psql -tA -c 'delete ... returning id'` still prints the command tag when the
+    statement matched nothing, so a naive `splitlines()` counted `DELETE 0` as one swept row - which made a
+    clean run look like it was quietly removing residue it had not left."""
+    return [line.strip() for line in (text or "").splitlines()
+            if line.strip() and not TAG_RE.match(line.strip())]
+
+
+def _http(origin, path, token, method="POST", payload=None):
+    """(status, parsed body) - and an HTTPError body is a FRAME, not a failure. The deny leg's whole verdict is
+    the 403's `code`, so dropping it into an exception path is what made v3 read `-1` instead of PERMISSION_DENIED."""
+    body = json.dumps(payload).encode() if payload is not None else None
+    req = urllib.request.Request(origin + path, data=body, method=method,
+                                 headers={"content-type": "application/json", "authorization": "Bearer " + token})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.status, json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read().decode())
+        except Exception:  # noqa: BLE001
+            return e.code, {}
+    except Exception as e:  # noqa: BLE001
+        return -1, {"__error": repr(e)}
+
+
+def _rls_run(origin, token):
+    """The enforcement round-trip, and the restore that makes it gate-safe.
+
+    Every number comes from the port or from a SQL census of the table the port reads - the two are compared to
+    each other, which is what turns "the API returned 2" into "2 of 4 live rows are visible under this rule".
+    """
+    import base64
+    env = __import__("os").environ
+    db = env.get("NUDGE_PARITY_DB", "nudge_ui_parity")
+    claims = json.loads(base64.b64decode(token.split(".")[1] + "=="))
+    ws = claims["workspaceId"]
+    schema, err = _pg(db, f'select "databaseSchema" from core.workspace where id::text=\'{ws}\';')
+    if not schema:
+        raise RuntimeError(f"the token's workspace {ws} has no schema row ({err}) - the leg cannot census")
+    uw, _ = _pg(db, f'select id from core."userWorkspace" where "workspaceId"::text=\'{ws}\' limit 1;')
+    role, _ = _pg(db, f'select r.id from core.role r where r."workspaceId"::text=\'{ws}\' and exists (select 1 '
+                      f'from core."roleTarget" t where t."roleId"=r.id and t."userWorkspaceId"::text=\'{uw}\');')
+    obj, _ = _pg(db, f'select id from core."objectMetadata" where "workspaceId"::text=\'{ws}\''
+                     f' and "nameSingular"=\'person\';')
+    field, _ = _pg(db, f'select id from core."fieldMetadata" where "objectMetadataId"::text=\'{obj}\''
+                       f' and "name"=\'jobTitle\';')
+    if not (uw and role and obj and field):
+        raise RuntimeError(f"incomplete identity: userWorkspace={uw} role={role} personObject={obj} jobField={field}")
+
+    def census():
+        live, _ = _pg(db, f'select count(*) from "{schema}".person where "deletedAt" is null;')
+        marked, _ = _pg(db, f'select count(*) from "{schema}".person where "deletedAt" is null'
+                            f' and "jobTitle"=\'{RLS_MARK}\';')
+        st, body = _http(origin, "/rest/people?limit=200", token, method="GET")
+        data = body.get("data") if isinstance(body, dict) else None
+        rows = -1
+        if isinstance(data, list):
+            rows = len(data)
+        elif isinstance(data, dict) and data:
+            first = next(iter(data.values()))
+            rows = len(first) if isinstance(first, list) else -1
+        code = ""
+        if isinstance(body, dict):
+            msgs = body.get("messages")
+            code = str(body.get("code") or (msgs[0] if isinstance(msgs, list) and msgs else ""))
+        return {"live": live, "marked": marked, "http": st, "rows": rows,
+                "total": body.get("totalCount") if isinstance(body, dict) else None, "code": code}
+
+    # Sweep only the residue THIS leg is identifiable by: its own marker values, and the exact four-false
+    # object-permission signature it writes. Anything else belongs to someone else and is reported, never
+    # deleted - an instrument that guesses at cleanup is how v2 un-provisioned the workspace it measures.
+    # The rule sweep is not optional decoration: a run that died between add_rule and the restore leaves a
+    # rule whose predicate matches RLS_MARK, and the NEXT run's deny census then answers 200 with the two
+    # seeded rows - the leg reads as an enforcement failure when it is really the previous run's residue.
+    stale_rows, _ = _pg(db, f'delete from "{schema}".person where "jobTitle"=\'{RLS_MARK}\''
+                            f' returning id||\'@\'||coalesce("createdAt"::text,\'-\');')
+    stale_pred, _ = _pg(db, f'select coalesce(string_agg("rowLevelPermissionRuleId"::text,\',\'),\'-\') from'
+                            f' core."rowLevelPermissionPredicate" where "workspaceId"::text=\'{ws}\' and'
+                            f' "value"::text like \'%{RLS_MARK}%\' or "value"::text like \'%{RLS_UNMATCHED}%\';')
+    rule_ids = [r for r in ((_rows(stale_pred) or ["-"])[0]).split(",") if r and r != "-"]
+    swept_rules = 0
+    for rid in rule_ids:
+        _pg(db, f'delete from core."rowLevelPermissionPredicate" where "rowLevelPermissionRuleId"::text=\'{rid}\';')
+        _pg(db, f'delete from core."rowLevelPermissionRule" where id::text=\'{rid}\' and "workspaceId"::text=\'{ws}\';')
+        swept_rules += 1
+    stale_perm, perm_err = _pg(db, 'delete from core."objectPermission" where "roleId"::text=\'%s\' and'
+                                  ' "objectMetadataId"::text=\'%s\' and "canReadObjectRecords"=false and'
+                                  ' "canUpdateObjectRecords"=false and "canSoftDeleteObjectRecords"=false and'
+                                  ' "canDestroyObjectRecords"=false'
+                                  ' returning id||\'@\'||coalesce("createdAt"::text,\'-\');' % (role, obj))
+    foreign = _rows(stale_perm)
+    other_restricted, _ = _pg(db, 'select count(*) from core."objectPermission" where "roleId"::text=\'%s\''
+                                  ' and "objectMetadataId"::text=\'%s\' and "canReadObjectRecords"=false;'
+                              % (role, obj))
+    other_rules, _ = _pg(db, 'select count(*) from core."rowLevelPermissionRule" where "workspaceId"::text=\'%s\''
+                             ' and "objectMetadataId"::text=\'%s\';' % (ws, obj))
+    base = census()
+    res = {"schema": schema, "role": role, "base": base,
+           "swept_persons": len(_rows(stale_rows)), "swept_perm": len(foreign),
+           "swept_rules": swept_rules, "other_restricted": other_restricted, "other_rules": other_rules,
+           "swept_detail": ("persons=[%s] perms=[%s] pred_rules=[%s] perm_sql_err=[%s]"
+                            % (",".join(_rows(stale_rows)) or "-", ",".join(foreign) or "-",
+                               ",".join(rule_ids) or "-", (perm_err or "")[:60]))}
+    if other_restricted != "0" or other_rules != "0":
+        res["aborted"] = (f"the acting role already carries permission state this leg did not write"
+                          f" ({other_restricted} restricted permission rows, {other_rules} rules on the person"
+                          " object) - flipping on top of it would hide a real setting and its census would not be"
+                          " the leg's own, so the tier stays unjudged until that state is accounted for")
+        return res
+    ids = []
+    for i in (1, 2):
+        st, body = _http(origin, "/rest/people", token,
+                         payload={"jobTitle": RLS_MARK, "name": {"firstName": "Leg", "lastName": "Mark%d" % i}})
+        rec = ((body or {}).get("data") or {}).get("createPerson") or {}
+        if rec.get("id"):
+            ids.append(rec["id"])
+    seeded = census()
+    res["seeded"] = seeded
+    if seeded["marked"] != "2":
+        res["aborted"] = f"the port seeded {seeded['marked']} marker rows through POST /rest/people, not 2"
+        return res
+
+    flip = _http(origin, "/metadata", token, payload={
+        "query": "mutation($i:UpsertObjectPermissionsInput!){ upsertObjectPermissions"
+                 "(upsertObjectPermissionsInput:$i){ id objectMetadataId canReadObjectRecords } }",
+        "variables": {"i": {"roleId": role, "objectPermissions": [{
+            "objectMetadataId": obj, "canReadObjectRecords": False, "canUpdateObjectRecords": False,
+            "canSoftDeleteObjectRecords": False, "canDestroyObjectRecords": False}]}}})
+    perm_ids = [p.get("id") for p in ((flip[1].get("data") or {}).get("upsertObjectPermissions") or []) if p.get("id")]
+    denied = census()
+    res["denied"] = denied
+    res["perm_ids"] = perm_ids
+
+    def add_rule(value):
+        st, body = _http(origin, "/metadata", token, payload={
+            "query": "mutation($i:UpsertRowLevelPermissionRulesInput!){ upsertRowLevelPermissionRules(input:$i)"
+                     "{ rules{ id canReadRecords predicates{ id operand value } } } }",
+            "variables": {"i": {"roleId": role, "objectMetadataId": obj,
+                                "rules": [{"canReadRecords": True, "predicates": [
+                                    {"fieldMetadataId": field, "operand": "IS", "value": value}]}]}}})
+        rules = ((body or {}).get("data") or {}).get("upsertRowLevelPermissionRules") or {}
+        err = (body or {}).get("errors") or []
+        echoed = [(r.get("predicates") is not None) for r in (rules.get("rules") or [])]
+        return {"http": st, "rules": len(rules.get("rules") or []), "echoed": all(echoed) if echoed else None,
+                "err": err[0].get("message", "")[:120] if err else ""}
+
+    ctrl = add_rule(RLS_UNMATCHED)
+    res["control_leg"] = ctrl
+    res["control"] = census()
+    alw = add_rule(RLS_MARK)
+    res["allow_leg"] = alw
+    res["allow"] = census()
+    # An f-string, not %-formatting: the LIKE pattern is full of literal `%`, which %-formatting reads as a
+    # conversion (that is exactly what made this leg raise ValueError instead of answering).
+    res["pred_sql"], _ = _pg(db, f'select count(*) from core."rowLevelPermissionPredicate" where "value"::text'
+                                 f' like \'%{RLS_MARK}%\';')
+    res["rule_sql"], _ = _pg(db, 'select count(*) from core."rowLevelPermissionRule" where "workspaceId"::text'
+                                 '=\'%s\';' % ws)
+    tgt_before, _ = _pg(db, 'select count(*) from core."roleTarget" where "userWorkspaceId"::text=\'%s\';' % uw)
+    _http(origin, "/metadata", token, payload={
+        "query": "mutation($i:UpsertRowLevelPermissionRulesInput!){ upsertRowLevelPermissionRules(input:$i)"
+                 "{ rules{ id canReadRecords } } }",
+        "variables": {"i": {"roleId": role, "objectMetadataId": obj, "rules": []}}})
+    for pid in perm_ids:
+        _pg(db, 'delete from core."objectPermission" where id::text=\'%s\';' % pid)
+    for pid in ids:
+        _http(origin, "/rest/people/" + pid, token, method="DELETE")
+    _pg(db, f'delete from "{schema}".person where "jobTitle"=\'{RLS_MARK}\';')
+    left_rules, _ = _pg(db, 'select count(*) from core."rowLevelPermissionRule" where "workspaceId"::text=\'%s\';' % ws)
+    left_pred, _ = _pg(db, 'select count(*) from core."rowLevelPermissionPredicate" where "workspaceId"::text=\'%s\';' % ws)
+    left_perm, _ = _pg(db, 'select count(*) from core."objectPermission" where "workspaceId"::text=\'%s\''
+                           ' and "canReadObjectRecords"=false;' % ws)
+    tgt_after, _ = _pg(db, 'select count(*) from core."roleTarget" where "userWorkspaceId"::text=\'%s\';' % uw)
+    done = census()
+    res.update({"restored": done, "left_rules": left_rules, "left_pred": left_pred, "left_perm": left_perm,
+                "target": f"{tgt_before}->{tgt_after}"})
+    return res
+
+
+def rls_legs(asked_live, origin, token_file):
+    """The five row-level-permission behaviour rows - the tier PR-1 said had no behavioural leg.
+
+    What each assertion means, and what it does NOT claim:
+      deny    - the acting role's `canReadAllObjectRecords` is TRUE, yet one object-level read-off row makes the
+                port refuse the record list. So object permissions narrow a role that can read everything,
+                which is the half of the model the Rust pins never exercise (rls.rs only asserts rendered SQL).
+      narrow  - with a rule `jobTitle IS <mark>`, the port serves exactly the marked rows out of a larger live
+                table. visible == marked < live.
+      control - the same rule pointed at a value no row carries serves NOTHING. Without this, `narrow` cannot
+                be told apart from a filter the engine ignores and the fixture happens to satisfy.
+      restore - every row the leg wrote is gone, verified by a second census plus rule/predicate/permission
+                counts and the membership's roleTarget cardinality. This is the property that makes the leg
+                safe to run inside a gate: v2 deleted the fixture's own Admin roleTarget and the workspace then
+                answered PERMISSION_DENIED for batches after it.
+      predicate-echo - a shape reading, kept CEILING: the mutation answers `rules[].predicates = null` while the
+                predicate row is demonstrably in SQL. The tracked reference capture
+                (backend/cc-ref-schema-metadata.json) is a NAME-ONLY type dump - `fields` was never asked - so
+                whether the reference resolves that list is unmeasured, and a port-side gap with no reference
+                half is a CEILING, never an OPEN divergence.
+
+    Four assertions score CLOSED/OPEN on the PORT alone: scoring the reference half needs a permission WRITE to
+    the read-only `twenty_ref`, which AGENTS.md forbids. The tier's parity claim is therefore PR-1's CEILING,
+    and these rows are what makes an enforcement regression in the port fail a gate.
+    """
+    def ceiling(key, why):
+        return {"key": f"live|rls-behaviour|{key}", "state": "CEILING",
+                "note": f"the row-level-permission behaviour leg did not answer this batch: {why}",
+                "reference": "unaskable without a permission write to twenty_ref (read-only)",
+                "port": "not queried", "anchor": RLS_ANCHOR}
+
+    if not origin:
+        why = ("--live was not passed, so no port was asked" if not asked_live else
+               "NUDGE_PORT_ORIGIN is unset - the root-surface pass runs inside the seeded window, and outside it"
+               " there is no port to drive the enforcement round-trip through")
+        return [ceiling(k, why) for k in RLS_LEGS]
+    try:
+        token = json.load(open(token_file, encoding="utf8")).get("token")
+        res = _rls_run(origin, token)
+    except Exception as exc:  # noqa: BLE001
+        print(f"PR_RLS_RUN_FAILED={exc!r}", file=sys.stderr)
+        return [ceiling(k, f"the leg raised {exc!r}") for k in RLS_LEGS]
+    if res.get("aborted"):
+        print(f"PR_RLS_ABORTED={res['aborted']}", file=sys.stderr)
+        return [ceiling(k, res["aborted"]) for k in RLS_LEGS]
+
+    base, seeded, dn, ct, al, rs = (res["base"], res["seeded"], res["denied"], res["control"],
+                                    res["allow"], res["restored"])
+    deny_ok = (dn["http"] != 200 and dn["live"] == seeded["live"]) or (dn["http"] == 200 and dn["rows"] == 0)
+    control_ok = ct["http"] == 200 and ct["rows"] == 0 and int(ct["live"] or 0) > 0
+    narrow_ok = (al["http"] == 200 and str(al["rows"]) == al["marked"] and al["marked"] not in ("0", "")
+                 and int(al["rows"]) < int(al["live"] or 0))
+    restore_ok = (rs["live"] == base["live"] and rs["rows"] == base["rows"] and res["left_rules"] == "0"
+                  and res["left_pred"] == "0" and res["left_perm"] == "0"
+                  and len(set(res["target"].split("->"))) == 1)
+    echo = res["allow_leg"].get("echoed")
+    print("PR_RLS legs=5 live=%s/%s marked=%s/%s denied=%s(%s) control=%s narrow=%s/%s restore=%s/%s"
+          " rule_sql=%s pred_sql=%s swept_persons=%s swept_perm=%s swept_rules=%s target=%s echo=%s verdicts=deny:%s"
+          " control:%s narrow:%s restore:%s"
+          % (base["live"], seeded["live"], seeded["marked"], al["marked"], dn["http"], dn["code"] or "-",
+             ct["rows"], al["rows"], al["live"], rs["live"], rs["rows"], res["rule_sql"], res["pred_sql"],
+             res["swept_persons"], res["swept_perm"], res["swept_rules"], res["target"], echo,
+             "PASS" if deny_ok else "FAIL", "PASS" if control_ok else "FAIL",
+             "PASS" if narrow_ok else "FAIL", "PASS" if restore_ok else "FAIL"), file=sys.stderr)
+    if res.get("swept_detail"):
+        # A clean end-state census followed by a non-empty sweep on the NEXT run is the signature of residue the
+        # leg does not account for, so the ids and their timestamps are printed rather than silently removed.
+        print(f"PR_RLS_SWEPT {res['swept_detail']}", file=sys.stderr)
+    measured = {
+        "deny": ({"state": "CLOSED" if deny_ok else "OPEN",
+                  "port": f"http={dn['http']} code={dn['code'] or '-'} while {dn['live']} rows are live in SQL",
+                  "note": "object-level read-off with no rules: the port refuses the record list even though the"
+                          " same role carries canReadAllObjectRecords=true, so the RLS filter is applied and not"
+                          " short-circuited by the role flag"},
+                 {"state": "OPEN", "port": f"http={dn['http']} code={dn['code'] or '-'}, rows={dn['rows']}",
+                  "note": "REGRESSION: the port served records that its own object permission says are unreadable"
+                          " - the read-off no longer reaches the record path"}),
+        "control": ({"state": "CLOSED" if control_ok else "OPEN",
+                     "port": f"served={ct['rows']} of live={ct['live']} with value={RLS_UNMATCHED}",
+                     "note": "a rule matching no row serves nothing, which is the control that makes the narrow"
+                             " leg decisive: the predicate VALUE reaches SQL rather than the rule's mere presence"},
+                    {"state": "OPEN", "port": f"served={ct['rows']} http={ct['http']} of live={ct['live']}",
+                     "note": "REGRESSION: an unmatched row-level predicate no longer filters, so the engine is"
+                             " treating the rule as allow-all"}),
+        "narrow": ({"state": "CLOSED" if narrow_ok else "OPEN",
+                    "port": f"served={al['rows']} == marked={al['marked']} of live={al['live']}",
+                    "note": "row-level permission rules filter records at read time: `jobTitle IS <mark>`"
+                            " narrows the served set to exactly the matching rows"},
+                   {"state": "OPEN", "port": f"served={al['rows']} marked={al['marked']} live={al['live']}",
+                    "note": "REGRESSION: the marked rows and the served rows no longer agree, so the rule is not"
+                            " being compiled into the record query"}),
+        "restore": ({"state": "CLOSED" if restore_ok else "OPEN",
+                     "port": f"{rs['live']} live rows back to baseline {base['live']}, rule_rows={res['left_rules']},"
+                             f" predicate_rows={res['left_pred']}, denied_perm_rows={res['left_perm']},"
+                             f" roleTarget={res['target']}",
+                     "note": "the leg undoes itself and proves it - this is what makes an enforcement leg safe to"
+                             " run inside a gate (v2 left the fixture without its Admin roleTarget)"},
+                    {"state": "OPEN", "port": f"{rs['live']}/{base['live']} rows, rules={res['left_rules']},"
+                                              f" preds={res['left_pred']}, perms={res['left_perm']},"
+                                              f" roleTarget={res['target']}",
+                     "note": "DIRTY: the enforcement leg left residue in the workspace the ledger identity owns,"
+                             " so the next batch measures a restricted workspace"}),
+    }
+    out = []
+    for key in RLS_LEGS:
+        if key == "predicate-echo":
+            if echo is None:
+                out.append(ceiling(key, "the rule mutation never answered, so the echo was not observed "
+                                        f"(error={res['allow_leg'].get('err') or 'none'})"))
+            elif echo:
+                out.append({"key": f"live|rls-behaviour|{key}", "state": "CLOSED",
+                            "note": "the rule mutation echoes its own predicates back, so the write is readable"
+                                    " through the same call that made it",
+                            "reference": "name-only capture, fields never asked",
+                            "port": f"predicates non-null ({res['pred_sql']} predicate row(s) in SQL)",
+                            "anchor": RLS_ANCHOR})
+            else:
+                out.append({"key": f"live|rls-behaviour|{key}", "state": "CEILING",
+                            "note": "upsertRowLevelPermissionRules answers `rules[].predicates = null` while the"
+                                    f" predicate row is in SQL ({res['pred_sql']} row(s)) and demonstrably"
+                                    " filters - a real shape gap, but the tracked reference dump names types"
+                                    " without fields, so no artifact says what the reference answers there",
+                            "reference": "unmeasured (cc-ref-schema-metadata.json asked `name` only)",
+                            "port": "rules[].predicates = null with 1 predicate row persisted",
+                            "anchor": RLS_ANCHOR})
+            continue
+        passed = {"deny": deny_ok, "control": control_ok, "narrow": narrow_ok, "restore": restore_ok}[key]
+        chosen = measured[key][0 if passed else 1]
+        out.append({"key": f"live|rls-behaviour|{key}", "state": chosen["state"], "note": chosen["note"],
+                    "reference": "unaskable without a permission write to twenty_ref (read-only)",
+                    "port": chosen["port"], "anchor": RLS_ANCHOR})
     return out
 
 
