@@ -2006,12 +2006,17 @@ it is closed.
 **Three flips, each biting its own leg** (line numbers quoted on the restored tree; a flip that deletes
 lines reports the panic a few lines earlier in its own copy):
 
-| flip | authored value changed | message the pin failed on | restored-tree anchor |
+Measured in one run (`/tmp/mc-cc28-flips2.sh`, ended 13:17:23Z), taking each anchor from the restored tree:
+
+| flip | authored value changed | message the pin failed on | flipped-tree anchor |
 | --- | --- | --- | --- |
-| g1 | META_TYPES probe removed from `resolve_introspected_type` | "__Schema resolves as the OBJECT the reference gives it" | `selection.rs:19596` |
-| g2 | the `meta_fields` branch in `type_fields_answer` made unreachable | "__Schema must answer a field list" | `selection.rs:19604` |
-| g3 | one authored name deleted from `__EnumValue`'s field list | "__EnumValue answers the field count the reference reports" | `selection.rs:19605` |
+| g1 | META_TYPES probe removed from `resolve_introspected_type` (3 lines) | "__Schema resolves as the OBJECT the reference gives it" | `selection.rs:19586` |
+| g2 | the `meta_fields` branch in `type_fields_answer` made unreachable | "__Schema must answer a field list" | `selection.rs:19598:36` |
+| g3 | one authored name deleted from `__EnumValue`'s field list | "__EnumValue answers the field count the reference reports" | `selection.rs:19598:13` |
 | base | none (snapshot restored, `same=yes`) | - | `1 passed; 0 failed` |
+
+Every leg, including the count leg, lives inside the same `#[test]` fn, so all four rows report one test
+and the flip can hide behind no other leg.
 
 g1 and g2 separate the two halves of the row - resolving the name and answering its fields - and g3 shows
 the count leg tracks the authored list rather than any list the code happens to produce. Each red reported
