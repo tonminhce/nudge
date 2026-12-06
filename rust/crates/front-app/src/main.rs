@@ -370,10 +370,7 @@ mod tests {
     fn welcome_plane_rules_match_the_reference_structure() {
         let shared = include_str!("../assets/style.css");
         let markup = include_str!("auth.rs");
-        let product = markup
-            .split("#[cfg(test)]")
-            .next()
-            .unwrap_or(markup);
+        let product = markup.split("#[cfg(test)]").next().unwrap_or(markup);
         assert!(shared.contains(".auth-brand { position: static; width: 48px; height: 80px;"));
         assert!(shared.contains(".auth-brand-inner { position: relative; inset: 0px; width: 48px;"));
         assert!(markup
