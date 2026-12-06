@@ -3260,11 +3260,6 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ),
     ("Role", "workspaceMembers", "[WorkspaceMember!]!"),
     (
-        "RowLevelPermissionPredicate",
-        "operand",
-        "RowLevelPermissionPredicateOperand!",
-    ),
-    (
         "RowLevelRecordsPermissions",
         "predicateGroups",
         "[RowLevelPermissionPredicateGroup!]!",
@@ -3928,6 +3923,11 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("RowLevelPermissionPredicate", "fieldMetadataId", "String!"),
     ("RowLevelPermissionPredicate", "id", "String!"),
     ("RowLevelPermissionPredicate", "objectMetadataId", "String!"),
+    (
+        "RowLevelPermissionPredicate",
+        "operand",
+        "RowLevelPermissionPredicateOperand!",
+    ),
     (
         "RowLevelPermissionPredicate",
         "positionInRowLevelPermissionPredicateGroup",

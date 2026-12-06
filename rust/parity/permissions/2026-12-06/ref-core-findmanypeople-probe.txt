@@ -1,0 +1,17 @@
+LISTENERS:
+   com.docke *:3001
+   nudge-ser *:3040
+   nudge-ser *:3055
+   nudge-ser *:3076
+   nudge-ser *:3102
+REF_PROBE_CODE=200
+MINT_RC=0 TOKEN_BYTES=800
+TOKEN_LEN=668
+--- reference core plane (/graphql) ---
+{"errors":[{"message":"Cannot query field \"findManyPeople\" on type \"Query\".","locations":[{"line":1,"column":8}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+--- reference introspection: is findManyPeople a Query root there? ---
+REF_CORE_QUERY_FIELDS= 116
+REF_HAS_findManyPeople= False
+REF_HAS_findManyCompanies= False
+SAMPLE= ['probes', 'probe', 'probesGroupBy', 'agentChatThreads', 'agentChatThread', 'agentChatThreadsGroupBy', 'agentChatThreadParticipants', 'agentChatThreadParticipant', 'agentChatThreadParticipantsGroupBy', 'agentChatThreadTargets', 'agentChatThreadTarget', 'agentChatThreadTargetsGroupBy']
+ERR= none
