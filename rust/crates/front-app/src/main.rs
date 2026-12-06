@@ -170,7 +170,15 @@ mod tests {
             .contains("500ms ease-in-out, opacity 500ms ease-in-out, transform 500ms ease-in-out"));
         assert!(shared.contains("_skeletonShimmer_17v1i_1 1.5s ease-in-out infinite"));
         assert!(shared.contains("_progressRingIndeterminate_14fj6_1 calc(var(--t-animation-duration-normal) * 5s) linear infinite"));
-        assert!(shared.contains("transition: background calc(var(--t-animation-duration-fast) * 1s) ease, color calc(var(--t-animation-duration-fast) * 1s) ease, gap calc(var(--t-animation-duration-normal) * 1s) ease"));
+        // The drawer's nav-mode TAB carries the reference's `background, color, gap` transition at
+        // 0.15s/0.15s/0.3s (the reference's own rule, `s1uu8zwp`), and the drawer's object NAV ITEM
+        // carries none: measured two-sided on /objects/people, the reference's
+        // `a.navigation-drawer-item` computes `transition: all 0s`, while the port's `a.drawer-item`
+        // computed `background, color, gap` at 0.15s/0.15s/0.3s. The tab keeps the transition; the
+        // nav item does not.
+        let drawer_tabs = include_str!("../assets/drawer-tabs.css");
+        assert!(drawer_tabs.contains("transition:\n    background calc(var(--t-animation-duration-fast) * 1s) ease,\n    color calc(var(--t-animation-duration-fast) * 1s) ease,\n    gap calc(var(--t-animation-duration-normal) * 1s) ease;"));
+        assert!(!shared.contains(".drawer-item { display: flex; height: 32px; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: 4px; color: var(--t-font-color-secondary); background: transparent; text-align: left; transition:"));
         assert!(shared.contains("transition: width calc(var(--t-animation-duration-normal) * 1s)"));
         assert!(
             shared.contains("transition: transform calc(var(--t-animation-duration-normal) * 1s);")

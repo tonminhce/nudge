@@ -1,7 +1,7 @@
 {
  "mode": "reference",
  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
- "capturedAt": "2026-12-06T14:02:11.249Z",
+ "capturedAt": "2026-12-06T14:07:17.410Z",
  "surfaces": {
   "welcome": {
    "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
@@ -5328,7 +5328,7 @@
      "animationDuration": "0.15s",
      "animationTimingFunction": "ease",
      "animationIterationCount": "1",
-     "opacity": "0.992886",
+     "opacity": "1",
      "transform": "none",
      "tokenFast": ".15",
      "tokenNormal": ".3",

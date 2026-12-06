@@ -214,7 +214,7 @@ try {
     await send('Page.navigate', { url: `${origin}${route}` });
     await waitFor(async () => (await ev('document.readyState')) === 'complete', route);
     await delay(Number(args.settle ?? (mode === 'nudge' ? 4000 : 5000)));
-    results.surfaces[route] = JSON.parse(await ev(CENSUS));
+    results.surfaces[route] = { rows: JSON.parse(await ev(CENSUS)) };
 
     // Per-state captures for the ICONS on this surface: hover the first icon-bearing control,
     // then focus it, and record the icon's paint again. The state families are what the clause
