@@ -100,7 +100,8 @@ echo "=== splice the census-rows, front-ui-rows and dto-field-rows blocks"
 # worktree path is simply unreadable and the loop's `no $src` line leaves the published block stale forever.
 # The worktree copy stays as the fallback for the case where the lane owns a file that is not yet merged.
 for spec in "coverage-census-rows:rust/parity/coverage-census-2026-12-05/ledger-rows.md:.worktrees/coverage-census/rust/parity/coverage-census-2026-12-05/ledger-rows.md" \
-            "front-ui-rows:rust/parity/frontui/2026-12-05-ledger-rows.md:.worktrees/front-ui/rust/parity/frontui/2026-12-05-ledger-rows.md"; do
+            "front-ui-rows:rust/parity/frontui/2026-12-05-ledger-rows.md:.worktrees/front-ui/rust/parity/frontui/2026-12-05-ledger-rows.md" \
+            "dto-field-rows:rust/parity/dto-field-parity/ledger-rows.md:.worktrees/dto-field-parity/rust/parity/dto-field-parity/ledger-rows.md"; do
   kind=${spec%%:*}
   rest=${spec#*:}
   src=${rest%%:*}
