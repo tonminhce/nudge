@@ -43,12 +43,18 @@ tier reads.
   inside `mod tests`, where the order pins sort their own expected lists. An earlier draft of this file said
   "four sites, all suggestions", which under-counted the file by the seven test sites; the stamp carries the
   split so it cannot rot silently.
-- Roots are a SEPARATE mechanism, and the registry reorder does not reach them. `ROOT_FIELDS` (`:4323`, 411
-  entries, itself not alphabetical) is read only for membership and lookup — `iter().any(|(name, _)| …)` and
-  `iter().find(…)` — never as an emission order. Measured on the tracked halves: `Mutation.fields` 309 = 309
-  and `Query.fields` 163 = 163 in count, the port list alphabetical, the reference list not, first differing
-  index 0. So `FO-4`/`FO-5` need their own finding about what builds the root field list, not a
-  `TYPE_REGISTRY` edit.
+- Roots are a SEPARATE mechanism, and it IS a runtime sort. `ROOT_FIELDS` (`:4323`, 411 entries, itself not
+  alphabetical) is read only for membership and lookup — `iter().any(|(name, _)| …)` and `iter().find(…)` —
+  never as an emission order. The list a root actually answers with comes from
+  `metadata/api/operation_kind.rs:182-197` `roots_of_kind`, which merges `ROOT_KINDS` (142 entries,
+  alphabetical) with `service::STUB_ROOTS` (340 entries, declaration order) and then calls
+  `names.sort_unstable()` at `:194`. Measured on the tracked halves: `Mutation.fields` 309 = 309 and
+  `Query.fields` 163 = 163 with the member sets identical (309/309 and 163/163 shared), the port list
+  alphabetical, the reference list not, first differing index 0 — so the only thing separating the two sides
+  is that sort. `FO-4`/`FO-5` therefore cannot be closed by any registry edit; they need
+  `roots_of_kind` to stop sorting and to emit the reference's declaration order, which lives in
+  `operation_kind.rs` (last touched by `7c4ba7cf`, the meta-converge lane's metadata plane). The emitter reads
+  that function every run and prints `root_path_sort_sites` + `roots_sort_at`, so the anchor cannot rot.
 - Measurement path: the port resolves `fields`/`inputFields` for 0 of its 620 `__schema{types}` entries, so a
   whole-schema walk yields names only; per-type `__type(name:)` is the only live way to get an order. The
   reference resolves 378 `fields` and 225 `inputFields` entries of its 730.
@@ -105,7 +111,8 @@ the FO artifacts:
 
 ```
 FO_TALLY rows=17 CLOSED=2 OPEN=15 CEILING=0 pairs_divergent=294 pairs_walked=474 member_set_diffs=2
-    non_alphabetical=1 selection_sort_sites=11 field_path_sort_sites=0
+    non_alphabetical=1 selection_sort_sites=11 field_path_sort_sites=0 root_path_sort_sites=1
+    roots_sort_at=rust/crates/server/src/metadata/api/operation_kind.rs:194
 FO_XCHECK shared=474 ref_only=6 port_only=0 window_delta_s=0 aggregate_resolved_port=0 anchors_missing=(none)
 FO_FRESHNESS authored_lists=486 const_spans=(35, 2764)+(9201, 11910) touch=61e7a137 touch_method=-L
     touch_utc=2026-12-06T11:57:19Z halves_utc=2026-12-06T03:39:17Z/2026-12-06T03:39:17Z halves_stale=1

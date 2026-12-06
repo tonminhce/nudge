@@ -7,10 +7,12 @@ mechanism on **294 type/plane pairs** (190 OBJECT `fields` + 104 INPUT_OBJECT `i
 stated cause ("every field list is stored as a `BTreeMap` or built with a `.sort()`") is not what the tree
 does: of the eleven `.sort*` call sites in `selection.rs`, seven are inside `mod tests` and the four outside
 it all build SUGGESTION or validation lists (`known_type_names`, `enum_suggestion`, `did_you_mean`,
-`union_fragment_suggestion`), none of them on a field-list path. `type_fields_answer` emits `fields.to_vec()`
-- the order the static registry array is WRITTEN in - so the alphabetical output is authored, not sorted at
-runtime. Both facts are re-measured here every batch: the pair counts from the captures, the sort inventory
-from the source.
+`union_fragment_suggestion`), none of them on a TYPE field-list path. `type_fields_answer` emits
+`fields.to_vec()` - the order the static registry array is WRITTEN in - so a type's alphabetical output is
+authored, not sorted at runtime. The ROOTS are the exception and they are named as one: `roots_of_kind` in
+`operation_kind.rs` merges `ROOT_KINDS` with `service::STUB_ROOTS` and sorts the result, so `Mutation`/`Query`
+order cannot be fixed by authoring a table - it needs that sort removed. Both facts are re-measured here every
+batch: the pair counts from the captures, the sort inventory from the source, the root path from its own file.
 
 Because the order is authored, a lane editing `TYPE_REGISTRY` / `INPUT_TYPES` changes the answer WITHOUT
 changing either capture. The `halves-vs-registry` row therefore compares the halves' `capturedAt` against the
@@ -52,6 +54,8 @@ REF_ART = HERE / "ref-field-order.json"
 PORT_ART = HERE / "port-field-order.json"
 ID_MAP = HERE / "fo-row-ids.json"
 SELECTION = "rust/crates/server/src/metadata/api/selection.rs"
+OPERATION_KIND = "rust/crates/server/src/metadata/api/operation_kind.rs"
+ROOT_NAMES = ("Query", "Mutation", "Subscription")
 SORT_SITES = re.compile(r"^\s*\w[\w.]*\.sort(_unstable|_by)?\(", re.M)
 # The six widest divergent surfaces at capture time, pinned BY NAME rather than recomputed as "top 6":
 # a lane that fixes `Mutation` must close FO-4, not rotate the list so the ledger reads `tracked_absent`.
@@ -108,6 +112,18 @@ def main():
     field_path = src[path_start:path_stop] if -1 not in (path_start, path_stop) and path_stop > path_start else ""
     field_sort_sites = len(re.findall(r"\.sort(?:_unstable|_by)?\(", field_path))
     sort_sites = len(SORT_SITES.findall(src))
+    # The root plane has its own emission path, and it is NOT the authored-array one: `roots_of_kind` merges
+    # two tables and sorts the result, which is why `Mutation`/`Query` stayed alphabetical through the whole
+    # registry reorder. Read the function from the tree every run so the row cannot quote a rotted line.
+    ok_src = ""
+    if (REPO / OPERATION_KIND).is_file():
+        ok_src = (REPO / OPERATION_KIND).read_text(encoding="utf8", errors="replace")
+    fn_start = ok_src.find("pub fn roots_of_kind(")
+    fn_body = ok_src[fn_start:ok_src.find("\n}", fn_start)] if fn_start >= 0 else ""
+    root_path_sort_sites = len(re.findall(r"\.sort(?:_unstable|_by|_by_key)?\(", fn_body))
+    sort_m = re.search(r"^\s*(\w[\w.]*\.sort(?:_unstable|_by|_by_key)?)\(", fn_body, re.M)
+    roots_sort_stmt = sort_m.group(1) if sort_m else "(no sort in roots_of_kind)"
+    roots_sort_line = (ok_src.count("\n", 0, fn_start + sort_m.start()) + 1) if fn_start >= 0 and sort_m else 0
 
     def line_of(needle):
         """Resolve an anchor to its CURRENT line, so the region never publishes a number that rotted."""
@@ -249,9 +265,10 @@ def main():
     rows.append({
         "id": rid("tier"), "key": "tier", "state": "CLOSED" if not divergent else "OPEN",
         "note": f"{len(divergent)} of {compared} type/plane field lists come back in a different ORDER than "
-                f"the reference ({alpha} of them are the port answering alphabetically), and the emission "
-                f"path carries {field_sort_sites} runtime sort(s) - so what the port serves is the order the "
-                f"registry arrays are written in"
+                f"the reference ({alpha} of them are the port answering alphabetically), and the TYPE "
+                f"emission path carries {field_sort_sites} runtime sort(s) - so a type's order is the order "
+                f"the registry arrays are written in (the ROOT lists are separate: {root_path_sort_sites} "
+                f"runtime sort at `operation_kind:{roots_sort_line}`)"
                 + ("" if field_path else " (anchor missing, so the mechanism is UNVERIFIED this run)"),
         "reference": f"{len(shared)} shared names walked, {head(names(ref, 'User', 'fields'))}",
         "port": f"{port['entryCount']} of {ref['entryCount']} names resolve on the port, "
@@ -283,6 +300,22 @@ def main():
                          "anchor": f"{SELECTION}:{anchors['ref_answer']} `introspection_type_answer` path"})
             continue
         same = r == p
+        if type_name in ROOT_NAMES:
+            # The roots are NOT the authored-array path: `roots_of_kind` merges ROOT_KINDS (alphabetical)
+            # with STUB_ROOTS (declaration order) and sorts, so no registry reorder can close this row.
+            rows.append({
+                "id": rid(f"type:{type_name}|{plane}"), "key": f"type:{type_name}|{plane}",
+                "state": "CLOSED" if same else "OPEN",
+                "note": f"`{type_name}.{plane}` order - first differing index {first_diff(r, p)} of {len(r)}; "
+                        f"members agree ({len(set(r) & set(p))} of {len(r)} shared, {len(p)} served) so only "
+                        f"the sort separates them - port list alphabetical={p == sorted(p)}, reference "
+                        f"alphabetical={r == sorted(r)}",
+                "reference": head(r), "port": head(p),
+                "anchor": f"{OPERATION_KIND}:{roots_sort_line} `roots_of_kind` merges `ROOT_KINDS` + "
+                          f"`service::STUB_ROOTS` then `{roots_sort_stmt}` ({root_path_sort_sites} runtime "
+                          f"sort(s) in the function)",
+            })
+            continue
         rows.append({
             "id": rid(f"type:{type_name}|{plane}"), "key": f"type:{type_name}|{plane}",
             "state": "CLOSED" if same else "OPEN",
@@ -404,7 +437,8 @@ def main():
     print(f"FO_TALLY rows={len(rows)} CLOSED={sum(1 for r in rows if r['state'] == 'CLOSED')} OPEN={open_n} "
           f"CEILING={sum(1 for r in rows if r['state'] == 'CEILING')} pairs_divergent={len(divergent)} "
           f"pairs_walked={len(shared)} member_set_diffs={len(setdiffs)} non_alphabetical={len(non_alpha)} "
-          f"selection_sort_sites={sort_sites} field_path_sort_sites={field_sort_sites}")
+          f"selection_sort_sites={sort_sites} field_path_sort_sites={field_sort_sites} "
+          f"root_path_sort_sites={root_path_sort_sites} roots_sort_at={OPERATION_KIND}:{roots_sort_line}")
     # A missing anchor is not a code verdict: it means `selection.rs` renamed the emission path this tier
     # quotes, so every anchor line number in the region would be a guess.
     print(f"FO_XCHECK shared={len(shared)} ref_only={len(set(ref['types']) - set(port['types']))} "
