@@ -1723,3 +1723,54 @@ Still open in the thirteen: `/auth/otp/verify`, `/auth/otp/backup-codes`, `/auth
 flow unservable rather than migrated; `/auth/tokens`, `/auth/token`, `/auth/sign-out`,
 `/auth/impersonation/tokens` are armed but are the port's only cookie grant/revoke sites, and the
 carrier `signOut` body passes `None` as the session token (`handlers.rs:2911`).
+
+## 2026-12-06 (g) - per-row blocker for the twelve that remain after /auth/otp/provision
+
+The coordinator's `carrier-root-map-2026-12-06.md` (`1032101b`) lists the REFERENCE's root for all
+fifteen and states that the mapping judgement belongs to this lane. So each remaining row was scored
+against three port-side measurements: does the port carrier arm the root at all; does the reference's
+argument list match what the port root reads; and how many tool sites consume the REST path.
+
+Counts are `grep -rn <path> rust/tools --include='*.sh' --include='*.py'` (all tool sites) and the same
+pattern restricted to `api-surface-diff.py`, `seed-parity-fixture.py`, `measure-batch-ledger.sh`
+(instrument + fixture). Arm status is the resolved dispatch check: literal arm, or the root's
+`*_FIELD` const, in `metadata/api/handlers.rs`; the negative cases were re-checked repo-wide and each of
+those eight names occurs ONLY in the `STUB_ROOTS` table in `metadata/api/service.rs` - no arm, no root
+function anywhere in `rust/crates/server/src`.
+
+| row | port carrier | args match | tool sites (instr/fixture) | what actually blocks the deletion |
+|---|---|---|---|---|
+| POST /auth/tokens | `GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD` armed `handlers.rs:1453` | yes (`loginToken`, `origin`) | 11 / 0 | it is a `set-cookie` issuer (`routes.rs:90`); the carrier body issues none, and the reference sets no cookie on any auth root |
+| POST /auth/token | `RENEW_TOKEN_FIELD` armed `:1481` | yes (`appToken`) | 16 / 0 | same: cookie renewal lives only on this route (`routes.rs:113`) |
+| POST /auth/sign-out | `SIGN_OUT_FIELD` armed `:1480` | yes (`refreshToken`) | 2 / 0 | `handlers.rs:2911` calls `session::sign_out(state, None, refresh_token)`, and `session.rs:975-989` revokes a session only when a session token is present - so the carrier cannot express the revocation leg at `auth-e2e.sh:455-457` without changing what that leg asserts |
+| POST /auth/sign-up | `SIGN_UP_FIELD` armed `:1482` | six args now sent by the caller | 25 / **6** | `/auth/sign-up` is the fixture and instrument primitive: `seed-parity-fixture.py:319` provisions the parity workspace through it, `api-surface-diff.py:2253` and `:2484` read its routing state, `parity-compare.py:294`/`:511`, `email-flow-e2e.py:100`, `access-group-parity.py:160`, `capture-event-bus-two-process.sh:95` create accounts through it, and six e2e includes sign users up with `workspaceDisplayName`/`subdomain` that `signUp` ignores |
+| POST /auth/otp/verify | none - `verifyTwoFactorAuthenticationMethodForAuthenticatedUser` is stub-only | - | 3 / 0 | the carrier answers only the stub shape (`service.rs:14894-14914`); the flow has no implementation off the REST plane |
+| POST /auth/otp/backup-codes | none - `generateTwoFactorAuthenticationBackupCodes` stub-only | - | 5 / 0 | same |
+| POST /auth/otp/recovery/generate | none - `generateTwoFactorAuthenticationRecoveryCode` stub-only; the armed `getAuthTokensFromTwoFactorAuthenticationRecoveryCode` (`:1460`) exchanges a code for tokens, it does not mint one | no | 2 / 0 | the map's root is the next step in the flow, not this one |
+| POST /auth/workspace | none named `signUpInNewWorkspace` (stub-only `service.rs:14529`); the port arms `signUpInWorkspace` (`:1408`, `:1483`) | no - different root name | 40 / 0 | largest battery surface of the set, and the root the coordinator maps is not the root the port serves |
+| POST /auth/workspace/activate | none - `activateWorkspace` stub-only `service.rs:13759` | - | 3 / 0 | activation would have no implementation |
+| POST+GET /auth/workspace-invitations | `sendInvitations` armed `:281`, but `findWorkspaceInvitations` stub-only `service.rs:13474` | POST yes | 26 / 0 | one registration serves both methods (`account_tokens.rs:57-60`), so the path cannot leave the router while the GET has no carrier implementation |
+| POST /auth/workspace-invitations/accept | no root at all: `acceptWorkspaceInvitation` appears nowhere in `rust/crates/server/src`; the armed `checkWorkspaceInviteHashIsValid` `:1474` / `findWorkspaceFromInviteHash` `:1477` only validate a hash | no | (path shares the invitation registration) | accepting an invitation has no carrier equivalent |
+| POST /auth/impersonate, POST /auth/stop-impersonation | none - both stub-only (`service.rs:14279`, `:14569`) | - | 11 / 2 and 6 / 1 | the instrument itself probes these paths, so they move as a pair with the instrument's expectation |
+| POST /auth/impersonation/tokens | `getAuthTokensFromLoginToken` armed, but the map names `impersonate` (stub-only) | no | 4 / 1 | cookie issuer (`workspace_lifecycle.rs:1455`) plus the name mismatch |
+
+### The two edits that would unlock eight of these rows, both in the file meta-converge owns
+
+1. `handlers.rs:2911` - pass the presented session token instead of the literal `None` so carrier logout
+   revokes a session. Unblocks `/auth/sign-out`.
+2. Real roots (arm + implementation) for `signUpInNewWorkspace`, `activateWorkspace`, `impersonate`,
+   `stopImpersonation`, `findWorkspaceInvitations`, `acceptWorkspaceInvitation`,
+   `verifyTwoFactorAuthenticationMethodForAuthenticatedUser`,
+   `generateTwoFactorAuthenticationBackupCodes`, `generateTwoFactorAuthenticationRecoveryCode`. That is
+   product capability, not routing.
+
+And one this lane can do with a grant over the tool files: move `seed-parity-fixture.py:319`,
+`parity-compare.py:294`, `email-flow-e2e.py:100`, `access-group-parity.py:160` and
+`capture-event-bus-two-process.sh:95` onto the carrier `signUp`, then re-anchor the differ's own
+`/auth/sign-up` probes at `api-surface-diff.py:2253`/`:2484`. Until that happens, deleting the sign-up
+route leaves the parity fixture unable to provision a workspace - the failure mode already documented at
+`measure-batch-ledger.sh:109` and `differ-fidelity-run.sh:51` (the fixture has no workspace, the
+instrument then has nothing to measure).
+
+Nothing was deleted in this section. The lane keeps `/auth/otp/provision` as the one closed row: armed
+twin, matching arguments, no cookie plane, two battery legs moved onto `md_provision`.
