@@ -8550,3 +8550,26 @@ Two smaller items ride along: `MO_BLOCK_UNMARKED=1 rows_not_written=17` and
 `PR_BLOCK_UNMARKED=1 rows_not_written=120` — the motion and permissions rows files still lack their
 region's marker pair, so the batch refuses to WRITE those regions and they stay a paste rather than
 an emitted measurement.
+
+### WHICH of the two causes is still open for PR-86/87/88 — the tip says the product side is not done
+
+The permissions lane's branch tip at 15:5xZ was `75ea5b61`, three commits ahead of `origin/main`:
+
+    75ea5b61 Record the spec-meta pin's green and the rr script's own BUILD_RC bug
+    264eb2ff Publish the precondition stamps so the audit's lost readings carry their reason
+    31785b92 Prove the operand pin bites on the table row and correct the enum-walk reading
+
+and `git diff origin/main...origin/feature/permissions-parity` shows **no change** in
+`query/runner/rls.rs`, `events/record.rs` or `metadata/api/selection.rs`. So the work that landed is
+INSTRUMENT-side (precondition stamps, the operand pin, a script bug), and the fail-closed PRODUCT
+change for the enforcement family is NOT in the branch.
+
+That narrows the open question to two, and the leg must say which in its stamp:
+1. the product's enforcement path still admits rows it should exclude (the pin asserts the contract,
+   the runtime does not honour it yet), or
+2. the leg's SETUP still cannot write its rules — the write returns 0 rows, so the leg has no
+   material to enforce and every row reads OPEN by construction.
+
+Measured on 2026-12-06 the second shape was the one observed (`rule_sql=0`). Whichever it is, the fix
+belongs to the permissions lane, and the publish stays refused until the live leg reads those three
+rows CLOSED — a green gate that cannot publish is the system working, not failing.
