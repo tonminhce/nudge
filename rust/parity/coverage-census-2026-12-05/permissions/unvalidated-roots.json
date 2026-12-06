@@ -1,5 +1,5 @@
 {
-  "derivedAt": "2026-12-06T11:33:51Z",
+  "derivedAt": "2026-12-06T11:54:54Z",
   "rootFieldsTable": "rust/crates/server/src/metadata/api/selection.rs",
   "parsedEntries": 411,
   "query": {
@@ -79,5 +79,5 @@
     ]
   },
   "rootFieldsLine": 4323,
-  "validatedRootLine": 13709
+  "validatedRootLine": 13774
 }
