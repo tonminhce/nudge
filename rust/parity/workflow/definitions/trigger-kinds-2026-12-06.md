@@ -89,3 +89,48 @@ Set equality, not a subset: no kind exists on one side and not the other. The ro
 artifact class** (reference bundle file + port source file) and **not introspection-scoreable** on either
 side, so an api-surface instrument cannot close or open it — a diff of GraphQL enums would report "no
 such enum" on both sides, which is agreement but is not the measurement.
+
+## Why a database probe cannot succeed (added after the coordinator's probe came back empty)
+
+The question was asked as "a column? a JSONB field? a GraphQL enum?" and the answer is *jsonb for the data,
+a TypeScript union for the contract, neither for the enum*. So a `pg_enum` lookup, a
+`information_schema.tables … '%trigger%'` lookup and a `/metadata __schema` enum scan all return **nothing
+on the reference, correctly** — that empty result is the finding, not a failed probe. Anything that looks
+like an enum here is a different contract: `workflowVersion_status_enum` (DRAFT / ACTIVE / DEACTIVATED /
+ARCHIVED) is the version lifecycle, not a trigger kind, and must not be filed as one.
+
+Five commands, read-only, no build, no writes to the reference:
+
+```bash
+# 1. the contract — 4 members, source of truth
+docker exec twenty-ref grep -A6 'WorkflowTriggerType\[' \
+  /app/packages/twenty-server/dist/modules/workflow/workflow-trigger/types/workflow-trigger.type.js
+
+# 2. proof it is NOT a GraphQL enum: this prints nothing on the reference
+docker exec twenty-ref grep -c registerEnumType \
+  /app/packages/twenty-server/dist/modules/workflow/workflow-trigger/types/workflow-trigger.type.js
+
+# 3. proof it is NOT a Postgres enum or table (both return 0 rows)
+docker exec -e PGPASSWORD=postgres twenty-ref psql -U postgres -d twenty -Atc \
+  "select enumlabel from pg_enum e join pg_type t on t.oid=e.enumtypid where t.typname ilike '%trigger%'"
+docker exec -e PGPASSWORD=postgres twenty-ref psql -U postgres -d twenty -Atc \
+  "select table_schema||'.'||table_name from information_schema.tables
+     where table_name ilike '%trigger%' and table_schema not in ('pg_catalog','information_schema')"
+
+# 4. where the value physically lives — jsonb, not a column
+docker exec -e PGPASSWORD=postgres twenty-ref psql -U postgres -d twenty -Atc \
+  "select column_name, data_type from information_schema.columns
+     where table_schema='core' and table_name='workflowVersion' and column_name in ('triggers','status')"
+
+# 5. the census that shows why a SELECT reads 2, not 4
+docker exec -e PGPASSWORD=postgres twenty-ref psql -U postgres -d twenty -Atc \
+  "select t->>'type', count(*) from core.\"workflowVersion\" v,
+     jsonb_array_elements(v.triggers) t group by 1 order by 1"
+
+grep -n 'enum WorkflowTriggerType' -A6 rust/crates/server/src/workflow/trigger.rs   # port side, 4 variants
+grep -rn 'WorkflowTriggerType' rust/crates/server/src | cut -d: -f1 | sort -u       # only trigger.rs + repository.rs
+```
+
+Reference container name is `twenty-ref`, database `twenty`, superuser `postgres`. If step 1 prints nothing,
+the bundle layout moved — `docker exec twenty-ref sh -c 'find /app/packages/twenty-server/dist -name
+"workflow-trigger.type.js"'` relocates it.
