@@ -2192,3 +2192,82 @@ loop (`"WF:workflow:emit-workflow-rows.py"`), so `check-ledger-grammar.py` and `
 rows_now=18` then `WF_BLOCK_UNCHANGED=1 rows=18`, and the ledger's grammar stamp moved from `regions=6|inside_rows=220`
 to `regions=7|inside_rows=238` with `bad_state=0 bad_cells=0 dups=0`. The only mutable state is
 `workflow/workflow-row-ids.json`, which is tracked so a re-capture cannot renumber the family.
+
+## The AI family — the MCP/AI tier, scored offline from the tracked `mcp-ai/` captures
+
+Twelve tracked files describe the MCP surface and none of them was counted.
+`rust/parity/coverage-census-2026-12-05/mcp-ai/emit-ai-rows.py`, registered as the `AI:mcp-ai` family in
+`rust/tools/measure-batch-ledger.sh`, turns them into rows. No live request is made: the parity workspace's MCP
+feature flag is off, an agent run would write to the read-only reference, and the reference token lives ~30 minutes —
+so what can be scored offline is type presence, field shape and error frames.
+<!-- BEGIN census-ai-rows -->
+| AI-1 | OPEN | 13 MCP/AI type names probed per-type on both servers: reference declares 13, port declares 12; missing on port McpServerTool, missing on reference none. The `McpServerTool` probe answers a clean null with NO error frame (`errors: null`), so it is an unregistered type rather than a rejected query - which is the countable form of the tier's MCP_TOOL ceiling: the server has no McpServerTool to render a tool list from | reference 13 of 13 types declared | port 12 of 13 types declared | rust/parity/coverage-census-2026-12-05/mcp-ai/type-presence.json + mcp-ai/McpServerTool.port.json |
+| AI-2 | CLOSED | the 13 fields of `McpServer` agree by name on both halves (applicationId, connectionProviderId, createdAt, id (+9 more)) - compared as a set, because the two halves are not in the same order (see the order row). This is the membership half of the MCP surface: the port knows the fields exist | reference 13 field names | port 13 field names | rust/parity/coverage-census-2026-12-05/mcp-ai/McpServer-shape.{port,ref}.json |
+| AI-3 | OPEN | on the same 13 fields the port's per-type answer carries a type for 0 of them and the reference for 13 of 13 - and the port's shape is not the wrapper-without-element form the backend family counts (`{"kind":"NON_NULL","name":null,"ofType":null}`) but a bare `"type": null`, which is strictly less information: a client cannot even see nullability. So the MCP type's fields are declared and unresolvable at once, and `DB-8`'s count does not include this shape - the two null renderings have to be counted separately | reference 13 of 13 fields carry a type object | port 0 of 13 fields carry a type object (all `type: null`) | rust/parity/coverage-census-2026-12-05/mcp-ai/McpServer-shape.{port,ref}.json |
+| AI-4 | OPEN | identical names, different order: the port half is alphabetically sorted where the reference half is declaration order - the reference starts id, name, label against the port's applicationId, connectionProviderId, createdAt. The field-order family scores this mechanism on the aggregate path (`selection.rs` sorts); this row records that the SAME divergence is visible on the per-type path, where no order instrument looks - so a fix that only touches the aggregate would leave this reading open | reference declaration order, first id, name, label | port alphabetically sorted, first applicationId, connectionProviderId, createdAt | rust/parity/coverage-census-2026-12-05/mcp-ai/McpServer-shape.{port,ref}.json |
+| AI-5 | OPEN | the same `mcpServers` query on the metadata plane: the port answers `data.mcpServers` as a list of 0 with no error, the reference answers data=null with code `FORBIDDEN` and message "Feature flag "IS_MCP_SERVERS_ENABLED" is not enabled for this workspace". So the port SERVES a root the reference has switched off, which is the only direction-reversed row in the tier (port ahead, not behind) - and it bounds the parity claim: with the flag off there is no reference reading of a populated list, so nothing here can say the two servers agree on what the rows contain | reference FORBIDDEN, feature flag IS_MCP_SERVERS_ENABLED | port answers a 0-row list, no error | rust/parity/coverage-census-2026-12-05/mcp-ai/mcpServers-query.{port,ref}.json |
+| AI-6 | CLOSED | an intentionally malformed `runAgent` document yields 5 validation errors on the port and 5 on the reference, and the message SETS are identical (all GRAPHQL_VALIDATION_FAILED), covering the same required-field and unknown-field complaints - so the input contract the port validates against is the reference's, not an approximation. Probed with a payload that is invalid by construction, which is how a mutation leg is asked without writing a row to the read-only reference | reference 5 errors, GRAPHQL_VALIDATION_FAILED | port 5 errors, GRAPHQL_VALIDATION_FAILED | rust/parity/coverage-census-2026-12-05/mcp-ai/runAgent.{port,ref}.json |
+| AI-7 | OPEN | the error FRAMES are not equal even though the messages are: the port attaches `locations` to 2 of 5 errors, the reference to 5 of 5 - the missing three are the required-field complaints (`... of required type "String!" was not provided`), which the reference positions and the port does not. That is a breadth gap in the error contract, not a leaked registration: a client that surfaces "line 1, column 26" for a missing argument gets nothing on the port. Extension keys match on both sides (code) | reference 5 of 5 errors carry locations | port 2 of 5 errors carry locations | rust/parity/coverage-census-2026-12-05/mcp-ai/runAgent.{port,ref}.json |
+| AI-8 | CLOSED | the core plane declares 0 mcp-named roots on the port and 0 on the reference, so the whole MCP surface is a metadata-plane feature on both servers - which is what makes the metadata counts below the only possible denominator. The port metadata plane lists mcpServers, mcpServer queries + createMcpServer, updateMcpServer (+2 more) mutations (6 roots), and the reference half of THAT comparison does not exist in the tree: `ref-roots-full.json` stores agent and workflow root lists but no mcp list | reference core plane 0 mcp roots | port core plane 0 mcp roots, metadata 6 | rust/parity/coverage-census-2026-12-05/mcp-ai/{port,ref}-core-roots.json + workflow/reach-deep.json |
+| AI-9 | CEILING | the port side of the metadata MCP root count is recorded (2 + 4 = 6) and no tracked artifact records the reference's, so the MCP root tier has a port-only denominator. Counting only the port would produce a number with nothing on the other side of the cell, so the row stays a ceiling until a re-capture probes both - the reference half is reachable, the flag gate above only blocks a populated list, not the root name | reference no mcp root list stored for this plane | port metadata mcp roots 6 | rust/parity/coverage-census-2026-12-05/workflow/reach-deep.json + mcp-ai/ref-roots-full.json |
+| AI-10 | OPEN | `McpServer.port.json` and `McpServer-shape.port.json` are byte-identical (sha256 dc204e9e4bb7 on both), so the "shape" pair the field rows above read is not an independent capture of the port half: it is the same response stored twice under two names. Kept as a row because it is a live re-capture hazard - a script that refreshes only one of the two names would silently compare a fresh reference against a stale port and still print a two-sided number | reference one file of this name: `McpServer-shape.ref.json` | port two files, 13 fields each, identical bytes | rust/parity/coverage-census-2026-12-05/mcp-ai/McpServer.port.json + McpServer-shape.port.json |
+| AI-11 | CEILING | the capture dirs this tier's behavioural claims cite hold ai-agent=0, mcp-client=0 tracked files, so there is no stored evidence of an agent run or an MCP client handshake anywhere in the tree - everything the AI tier can score is introspection (type presence, field shape, error frames). That is a real ceiling rather than a gap to fill quietly: closing it needs a live agent run, which writes to the read-only reference, plus the feature flag above to be enabled | reference no run captured (mcp-ai/ai-agent, mcp-ai/mcp-client) | port no run captured (mcp-ai/ai-agent, mcp-ai/mcp-client) | rust/parity/coverage-census-2026-12-05/mcp-ai |
+<!-- END census-ai-rows -->
+
+**What the tier actually says, in one paragraph.** The MCP surface is registered, not modelled. Every type name the
+port was probed for answers except `McpServerTool`, and that one answers with `data.__type: null` *and*
+`errors: null` — an unregistered type, not a rejected query. Yet the type that IS registered declares all 13 field
+names and resolves none of them: every field comes back with a bare `"type": null`. That rendering is not the
+wrapper-without-element shape the backend family counts (DB-8's 200 types are
+`{"kind":"NON_NULL","name":null,"ofType":null}`), it is strictly less information — a client cannot read nullability,
+element type, or even whether the field is a list. So AI-2 (names agree) and AI-3 (types resolve 0/13) are both true
+of the same capture, and the family keeps them as two rows on purpose.
+
+**The order divergence reaches further than the aggregate.** `FO` scores alphabetical-vs-declaration-order on the
+`__schema` aggregate path, where `selection.rs` is the known cause. AI-4 shows the same split on the *per-type*
+`__type(name:)` path: the reference half begins `id, name, label`, the port half begins
+`applicationId, connectionProviderId, createdAt`. No order instrument looks at that path, so a fix confined to the
+aggregate leaves this reading open — which is why it is a row and not a footnote.
+
+**One row runs the other direction.** AI-5 is the only place in the tier where the port is ahead: the same
+`mcpServers` query answers `data.mcpServers: []` on the port and `data: null` with
+`FORBIDDEN` / `Feature flag "IS_MCP_SERVERS_ENABLED" is not enabled for this workspace` on the reference. It also
+bounds the rest of the family — with the flag off there is no reference reading of a *populated* MCP list anywhere in
+the tree, so nothing here can claim the two servers agree on contents, only on shape.
+
+**The two-sided leg that did hold.** `runAgent` was probed with a document that is invalid by construction (a
+missing required field plus an unknown one), which is how a mutation leg is asked without writing a row to the
+read-only reference. Both servers return exactly 5 `GRAPHQL_VALIDATION_FAILED` errors and the message sets are
+identical (AI-6) — the port validates against the reference's input contract, not an approximation of it. The frames
+are not equal though: the reference attaches `locations` to 5 of 5 errors, the port to 2 of 5, and the three missing
+ones are the required-field complaints. That is the breadth form of the same question the core plane raised, so it is
+recorded apart from the presence question (AI-7) rather than folded into it.
+
+**Three rows are about the instrument, not the product.** AI-9: the metadata MCP root count exists for the port
+(2 queries + 4 mutations) and no tracked artifact stores the reference's, so the row is a CEILING rather than a number
+with one empty side. AI-10: `McpServer.port.json` and `McpServer-shape.port.json` are byte-identical
+(sha256 `dc204e9e4bb7` both) — the "shape" pair the field rows read is one response stored twice, so a re-capture that
+refreshes only one name would compare a fresh reference against a stale port and still print a two-sided number.
+AI-11: `mcp-ai/ai-agent` and `mcp-ai/mcp-client` hold 0 tracked files, so the tier has no behavioural evidence at all;
+everything above is introspection.
+
+**How the legs got their teeth.** Two CLOSED rows were flipped and judged with the region write suppressed
+(`ROW_FAMILIES_WRITE=0`), so the regression was measured without rewriting the rows:
+- `AI-2`, by dropping the last field from `mcp-ai/McpServer-shape.ref.json` (13 → 12 names):
+  `AI_LEG_RC=1`, `AI_REGRESSION AI-2: ledger CLOSED -> measured OPEN`, `AI_MOVEMENT closed_to_open=2`,
+  `AI_TALLY rows=11 CLOSED=1 OPEN=8 ... fields=13/12 resolved_port=0 resolved_ref=12`.
+- `AI-6`, in the same pass, by dropping one error from `mcp-ai/runAgent.ref.json` (5 → 4):
+  `AI_REGRESSION AI-6: ledger CLOSED -> measured OPEN`. Two rows went CLOSED→OPEN from two edits in two different
+  files, and the tally moved by exactly those two — the family has no row that leans on a shared constant.
+
+Both files were restored with `git checkout --` (`git diff --stat` on `mcp-ai/`: empty, and a direct read of each
+artifact shows 13 fields / 5 errors again); the next run printed `AI_BLOCK_UNCHANGED=1 rows=11` with `CLOSED=3`
+restored, so the region on disk is the un-flipped measurement.
+
+**Registration and idempotence.** The leg is the eighth spec in `rust/tools/measure-batch-ledger.sh`'s row-family
+loop (`"AI:mcp-ai:emit-ai-rows.py"`), so a batch run gets it without an extra command, and
+`AI` was added to the id class in `rust/tools/check-ledger-grammar.py`. Ids come from the tracked
+`mcp-ai/ai-row-ids.json`, seeded from 0 because no `AI-*` claim existed anywhere before this section — the sequence is
+`AI-1`…`AI-11` with no holes. Two consecutive `ROW_FAMILIES_ONLY=1` runs printed `AI_BLOCK_WRITTEN=1 rows_now=11`
+then `AI_BLOCK_UNCHANGED=1 rows=11`, with `AI_MOVEMENT tracked_rows=11 measured_rows=11` and all five movement
+counters at 0, and the ledger grammar reports `regions=8|inside_rows=249|bad_state=0|bad_cells=0|dups=0` on this file.
