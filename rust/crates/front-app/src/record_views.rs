@@ -43,6 +43,7 @@ use crate::app::AuthState;
 use crate::command_menu::is_editable_event_target;
 #[cfg(target_arch = "wasm32")]
 use crate::hotkeys::board_navigation_chord;
+#[cfg(target_arch = "wasm32")]
 use crate::hotkeys::focus_board_card;
 #[cfg(target_arch = "wasm32")]
 use crate::hotkeys::HotkeySpec;
