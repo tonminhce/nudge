@@ -41,7 +41,11 @@ export NUDGE_PORT_TOKEN_FILE=/tmp/pr-lane/port-token.json
 export NUDGE_PARITY_DB=nudge_ui_parity
 say "LIVE_ENV origin=$NUDGE_PORT_ORIGIN parity_db=$NUDGE_PARITY_DB token_present=$([ -f "$NUDGE_PORT_TOKEN_FILE" ] && echo yes || echo NO)"
 
+# `--ledger` is not optional here: the emitter's default baseline is the census copy, which now holds ZERO
+# `| PR-` rows, so an unpointed `--check` compares every row against an empty ledger and cannot raise a
+# regression - the reading looks clean because nothing is left to contradict it.
 python3 "$WT/rust/parity/permissions/emit-permission-rows.py" --check --live \
+  --ledger "$WT/rust/parity/permissions/ledger-rows.md" \
   --json /tmp/pr88-rows.json > /tmp/pr88-rows.md 2>/tmp/pr88-rows-err.txt
 say "EMIT_RC=$? $(grep '^PR_TALLY' /tmp/pr88-rows.md)"
 grep -E '^PR_LIVE |^PR_LIVE_TOKEN |^PR_RLS |^PR_RLS_ABORTED=|^PR_RLS_RUN_FAILED=|^PR_FIELD |^PR_CEILINGED' /tmp/pr88-rows-err.txt \

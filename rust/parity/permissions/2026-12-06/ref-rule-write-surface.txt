@@ -1,0 +1,43 @@
+REF token_len=668
+REF OBJECT UpsertRowLevelPermissionRulesResult fields= 3 inputs= 0
+   F rules NON_NULL
+   F predicates NON_NULL
+   F predicateGroups NON_NULL
+REF OBJECT RowLevelRecordsPermissions fields= 10 inputs= 0
+   F ruleId [UUID]!
+   F canCreateRecords [Boolean]!
+   F canReadRecords [Boolean]!
+   F canUpdateRecords [Boolean]!
+   F canSoftDeleteRecords [Boolean]!
+   F canDestroyRecords [Boolean]!
+   F predicates NON_NULL
+   F predicateGroups NON_NULL
+   F unreadableFields NON_NULL
+   F uneditableFields NON_NULL
+REF OBJECT RowLevelPermissionRule fields= 7 inputs= 0
+   F id [UUID]!
+   F objectMetadataId [UUID]!
+   F canCreateRecords [Boolean]!
+   F canReadRecords [Boolean]!
+   F canUpdateRecords [Boolean]!
+   F canSoftDeleteRecords [Boolean]!
+   F canDestroyRecords [Boolean]!
+REF OBJECT RowLevelPermissionPredicate fields= 14 inputs= 0
+   F id [String]!
+   F fieldMetadataId [String]!
+   F relationFieldMetadataId String
+   F objectMetadataId [String]!
+   F operand [RowLevelPermissionPredicateOperand]!
+   F subFieldName String
+   F workspaceMemberFieldMetadataId String
+   F workspaceMemberSubFieldName String
+   F workspaceMemberRelationFieldMetadataId String
+   F rowLevelPermissionPredicateGroupId String
+   F positionInRowLevelPermissionPredicateGroup Float
+   F roleId [String]!
+   F value JSON
+   F rowLevelPermissionRuleId String
+--- mutation roots naming rowLevelPermission ---
+REF MUT_ROOTS= 299 MATCHES= ['upsertObjectPermissions', 'upsertPermissionFlags', 'upsertFieldPermissions', 'upsertRowLevelPermissionRules', 'updateWorkspaceIframeMediaPermissions', 'approveApplicationIframeMediaPermissions']
+--- args of the rule-write root ---
+REF upsertRowLevelPermissionRules args= [('input', 'UpsertRowLevelPermissionRulesInput')]
