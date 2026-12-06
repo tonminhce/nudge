@@ -1,0 +1,137 @@
+{
+  "objects": {
+    "route": "/objects/people",
+    "shares": [],
+    "sides": {
+      "nudge": {
+        "bodyNodes": 268,
+        "dom": "e552cc25",
+        "headNodes": 41,
+        "nodes": 312,
+        "png": "9247ca005369268a6ad567a54bc57f0e47b5eb7f204e9d50819862b2f1e4fe9e",
+        "ready": "TIMEOUT",
+        "settleMs": 900,
+        "url": "http://127.0.0.1:3097/objects/people"
+      },
+      "reference": {
+        "bodyNodes": 481,
+        "dom": "689fb34f",
+        "headNodes": 1183,
+        "nodes": 1667,
+        "png": "d9147ce1c7168b602c107f8626c77652a0cdecdf7acb3a088bed64d7a0d7ace8",
+        "ready": "ready",
+        "settleMs": 900,
+        "url": "http://127.0.0.1:3001/objects/people"
+      }
+    },
+    "status": "missing_target"
+  },
+  "password": {
+    "route": "/welcome",
+    "shares": [],
+    "sides": {
+      "nudge": {
+        "bodyNodes": 38,
+        "dom": "6aa4f131",
+        "headNodes": 41,
+        "nodes": 82,
+        "png": "86ce6e17577d89ea8b0a726247bda364fa853dcc9e09013dcc9ddb65fff181e5",
+        "ready": "not-required",
+        "settleMs": 900,
+        "url": "http://127.0.0.1:3097/welcome"
+      },
+      "reference": {
+        "bodyNodes": 45,
+        "dom": "078ed5fa",
+        "headNodes": 1198,
+        "nodes": 1246,
+        "png": "20a1e42dfe8523d8cdb52c52c2358683fd79d0a317abefc7a35dfc9938285c6e",
+        "ready": "not-required",
+        "settleMs": 900,
+        "url": "http://127.0.0.1:3001/welcome"
+      }
+    },
+    "status": "measured"
+  },
+  "signin": {
+    "route": "/welcome",
+    "shares": [],
+    "sides": {
+      "nudge": {
+        "bodyNodes": 31,
+        "dom": "65300bc1",
+        "headNodes": 41,
+        "nodes": 75,
+        "png": "4913c81bc7df8ee3a19dabff54f67f1706cd4cb6a9b339ed89f08a07c85889b6",
+        "ready": "not-required",
+        "settleMs": 900,
+        "url": "http://127.0.0.1:3097/welcome"
+      },
+      "reference": {
+        "bodyNodes": 36,
+        "dom": "4cee9a5e",
+        "headNodes": 1198,
+        "nodes": 1237,
+        "png": "3c052141ee42a42a489ea8dd33b1233a75b49a4658eca2fb5fd543d8448ab27f",
+        "ready": "not-required",
+        "settleMs": 900,
+        "url": "http://127.0.0.1:3001/welcome"
+      }
+    },
+    "status": "measured"
+  },
+  "toast": {
+    "route": "/welcome",
+    "shares": [],
+    "sides": {
+      "nudge": {
+        "bodyNodes": 57,
+        "dom": "d0578d12",
+        "headNodes": 41,
+        "nodes": 101,
+        "png": "8dcfcdd2b1f66d639ea520b25a6356c9703a8317e75381778af13efd34738ee6",
+        "ready": "not-required",
+        "settleMs": 900,
+        "url": "http://127.0.0.1:3097/welcome"
+      },
+      "reference": {
+        "bodyNodes": 63,
+        "dom": "dadb109d",
+        "headNodes": 1198,
+        "nodes": 1264,
+        "png": "1a7c351cee095d12a31b24a6f34e2c2ed15edfc8f6fda2db3dc4907018674c2e",
+        "ready": "not-required",
+        "settleMs": 900,
+        "url": "http://127.0.0.1:3001/welcome"
+      }
+    },
+    "status": "measured"
+  },
+  "welcome": {
+    "route": "/welcome",
+    "shares": [],
+    "sides": {
+      "nudge": {
+        "bodyNodes": 31,
+        "dom": "c707c48e",
+        "headNodes": 41,
+        "nodes": 75,
+        "png": "6c3353b6f37c5ccd4d219c0fa369f5d9c41b56744f5a2122b93ecb3fbde6c077",
+        "ready": "not-required",
+        "settleMs": 900,
+        "url": "http://127.0.0.1:3097/welcome"
+      },
+      "reference": {
+        "bodyNodes": 36,
+        "dom": "b914dd00",
+        "headNodes": 1198,
+        "nodes": 1237,
+        "png": "5ead1c0b54a3f78f729ce0ea030bc5241e0eac436110c7feedfe1a224f0c6bb8",
+        "ready": "not-required",
+        "settleMs": 900,
+        "url": "http://127.0.0.1:3001/welcome"
+      }
+    },
+    "status": "measured"
+  }
+}

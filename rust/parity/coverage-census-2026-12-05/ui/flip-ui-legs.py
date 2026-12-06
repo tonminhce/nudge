@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Prove the UI family's three new/changed legs bite, against a COPY of the tracked artifacts.
 
+The `UI-26` legs get the widest treatment: the row is now judged on what a capture's own `appliedWaits` stamp
+says, and a stamped half that rendered nothing has to be disclosed, so the suite strips and re-stamps every run
+dir rather than only the two tracked ones.
+
 Why: `UI-19` moved OPEN-CAP -> CLOSED and four `node-scope` rows moved CEILING -> CLOSED in the same pass. A
 re-pointed instrument that only ever prints a nicer number is not evidence, so each leg is broken three ways and
 the row must follow the breakage. The tracked tree is never mutated: the runs copy
@@ -76,8 +80,28 @@ def main():
                         for run in (TIER, CTRL)
                         for scen in ("objects", "password", "signin", "toast", "welcome")
                         for side in ("reference", "nudge")) if p.exists()]
+    # EVERY side artifact under ui-tier, across every run dir: the settle-stamp leg picks whichever run names the
+    # most waits, so a suite that only ever touched the two tracked runs could leave a stamped family in place and
+    # read CLOSED no matter what it broke.
+    allcaps = [p for p in sorted((root / "rust/parity/ui-tier").glob("*/*.json"))
+               if p.stem.rsplit("-", 1)[-1] in ("reference", "nudge")
+               and p.stem.rsplit("-", 1)[0] in ("objects", "password", "signin", "toast", "welcome")]
+    named = {d: sum(1 for p in allcaps if p.parent.name == d and "appliedWaits" in json.loads(p.read_text("utf8")))
+             for d in sorted({p.parent.name for p in allcaps})}
+    STAMPED = next((d for d, n in sorted(named.items(), key=lambda kv: (-kv[1], kv[0])) if n), TIER)
+
+    def strip_all():
+        for p in allcaps:
+            patch(p, lambda d: d.pop("appliedWaits", None))
+
+    def stamp_run(run_dir, settle_val):
+        for p in [q for q in allcaps if q.parent.name == run_dir]:
+            patch(p, lambda d: d.update(appliedWaits={
+                "postNavigationSettleMs": settle_val, "readyPollCeilingMs": 30000,
+                "readyPollApplied": d.get("ready") not in (None, "not-required")}))
+
     pristine = {p: p.read_text(encoding="utf8") for p in
-                (ctrl_diff, prim_diff, pstat, scope, welcome_ref, welcome_port, *caps)}
+                (ctrl_diff, prim_diff, pstat, scope, welcome_ref, welcome_port, *caps, *allcaps)}
     results = []
 
     def expect(label, row_id, want, contains=""):
@@ -130,41 +154,59 @@ def main():
     patch(welcome_port, lambda d: d["capture"]["fingerprint"].update(bodyNodeCount=36, headNodeCount=41))
     expect("body census equal", "UI-18", "CLOSED", "stamps the body-scoped census")
 
-    # 5b. the wait stamp is consumed and not merely written: a status that reports a failed readiness poll and
-    #     a different applied settle has to change what the evidence row says.
+    # 5b-5f. the wait stamp is what the row is judged on, and it is judged several ways: absent must NOT read as
+    #        closed, present must name the pair, a flipped applied wait must reappear in the row BY NAME, and a
+    #        stamped half that rendered nothing must be disclosed. `expect()` restores the pristine artifacts
+    #        after every read, so each stamping has to be re-applied in the same pass as the leg it tests - and
+    #        the leg must strip EVERY run dir, because the emitter's candidate is whichever dir names the most
+    #        waits, so a stamped dir left outside the tracked pair would keep the row closed regardless.
+    strip_all()
     patch(pstat, lambda d: d["objects"]["sides"]["nudge"].update(ready="TIMEOUT", settleMs=1500))
     expect("wait stamp consumed", "UI-26", "OPEN-EVIDENCE", "TIMEOUT x1")
 
-    # 5c-5f. the wait stamp is what the row is judged on, and it is judged three ways: absent must NOT read as
-    #        closed, present must name the pair, and a flipped applied wait must reappear in the row BY NAME so
-    #        the leg cannot be quoting the instrument's source constant instead of the artifact. `expect()`
-    #        restores the pristine artifacts after every read, so each stamping has to be re-applied in the same
-    #        pass as the leg it is testing.
+    strip_all()
     expect("no wait stamp in artifacts", "UI-26", "OPEN-EVIDENCE", "carries an `appliedWaits` stamp")
 
-    def stamp_all(settle_val):
-        for p in caps:
-            patch(p, lambda d: d.update(appliedWaits={
-                "postNavigationSettleMs": settle_val, "readyPollCeilingMs": 30000,
-                "readyPollApplied": d.get("ready") not in (None, "not-required")}))
-
-    # Only a run covering the whole family can close the row, and the primary run is the one that does - the
-    # control dir holds just `objects`, so its two stamped sides would read as a partial family.
-    pcaps = [p for p in caps if p.parent.name == TIER]
+    # Only a run covering the whole family can close the row.
+    run_caps = [p for p in allcaps if p.parent.name == TIER]
     # 5d. coverage is judged on the family, not on what a run happened to capture: a run that stamped only the
     #     `objects` pair is fully stamped on its own two sides and must still read open.
-    for p in [q for q in pcaps if q.name.startswith("objects-")]:
+    strip_all()
+    for p in [q for q in run_caps if q.name.startswith("objects-")]:
         patch(p, lambda d: d.update(appliedWaits={"postNavigationSettleMs": 1200,
                                                  "readyPollCeilingMs": 30000, "readyPollApplied": True}))
     expect("partial run stays open", "UI-26", "OPEN-EVIDENCE", "names both waits on 2/10 sides")
-    stamp_all(1200)
-    expect(f"family covered and stamped ({len(pcaps)} sides)", "UI-26", "CLOSED",
-           f"1200/30000 x{len(pcaps)}")
-    stamp_all(7777)
-    expect("flipped applied wait repeats by name", "UI-26", "CLOSED", f"7777/30000 x{len(pcaps)}")
-    stamp_all(1200)
-    patch(pcaps[0], lambda d: d.pop("appliedWaits"))
-    expect("one stamp removed re-opens", "UI-26", "OPEN-EVIDENCE", f"{len(pcaps) - 1}/{len(pcaps)} sides")
+    strip_all()
+    stamp_run(TIER, 1200)
+    expect(f"family covered and stamped ({len(run_caps)} sides)", "UI-26", "CLOSED",
+           f"1200/30000 x{len(run_caps)}")
+    strip_all()
+    stamp_run(TIER, 7777)
+    expect("flipped applied wait repeats by name", "UI-26", "CLOSED", f"7777/30000 x{len(run_caps)}")
+    strip_all()
+    stamp_run(TIER, 1200)
+    patch(run_caps[0], lambda d: d.pop("appliedWaits"))
+    expect("one stamp removed re-opens", "UI-26", "OPEN-EVIDENCE", f"{len(run_caps) - 1}/{len(run_caps)} sides")
+
+    # 5g-5i. the degraded-side clause. The stamped run on the tracked tree has a port half whose readiness poll
+    #        timed out with every selector missing, and the row has to say so: a capture that proves the WAIT ran
+    #        while showing nothing rendered must not read as a clean family. Each flip changes the reading in a
+    #        different direction, so the clause cannot be a literal the emitter prints either way.
+    expect("degraded half disclosed", "UI-26", "CLOSED", "degraded sides 1: objects-nudge ready=TIMEOUT")
+    strip_all()
+    stamp_run(STAMPED, 1200)
+    patch(Path(next(p for p in allcaps if p.parent.name == STAMPED and p.name == "objects-nudge.json")),
+          lambda d: d.update(ready="ready",
+                             selectors={k: {"found": True, "matchCount": 1}
+                                        for k in (d.get("selectors") or {})}))
+    expect("rendering the half drops the clause", "UI-26", "CLOSED", "degraded sides 0")
+    strip_all()
+    stamp_run(STAMPED, 1200)
+    patch(Path(next(p for p in allcaps if p.parent.name == STAMPED and p.name == "toast-nudge.json")),
+          lambda d: d.update(ready="TIMEOUT",
+                             selectors={k: {"found": False, "matchCount": 0}
+                                        for k in (d.get("selectors") or {})}))
+    expect("a second degraded half is named by itself", "UI-26", "CLOSED", "; toast-nudge ready=TIMEOUT")
 
     # 6. the fingerprint pin: each half of the new field must be required.
     harness = root / "rust/tools/ui-parity-harness.mjs"

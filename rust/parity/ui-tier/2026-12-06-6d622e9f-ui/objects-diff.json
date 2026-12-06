@@ -1,0 +1,4641 @@
+{
+  "matched": false,
+  "tolerance": 0,
+  "visualOnly": false,
+  "ignored": [
+    "document.bodyBackground",
+    "document.bodyFont",
+    "document.title",
+    "document.url",
+    "selectors.container.attributes.class",
+    "selectors.container.attributes.for",
+    "selectors.container.attributes.id",
+    "selectors.container.attributes.style",
+    "selectors.container.svg.markup.innerHTML",
+    "selectors.headerActor.attributes.class",
+    "selectors.headerActor.attributes.for",
+    "selectors.headerActor.attributes.id",
+    "selectors.headerActor.attributes.style",
+    "selectors.headerActor.svg.markup.innerHTML",
+    "selectors.headerAddColumn.attributes.class",
+    "selectors.headerAddColumn.attributes.for",
+    "selectors.headerAddColumn.attributes.id",
+    "selectors.headerAddColumn.attributes.style",
+    "selectors.headerAddColumn.svg.markup.innerHTML",
+    "selectors.headerCreated.attributes.class",
+    "selectors.headerCreated.attributes.for",
+    "selectors.headerCreated.attributes.id",
+    "selectors.headerCreated.attributes.style",
+    "selectors.headerCreated.svg.markup.innerHTML",
+    "selectors.headerEmails.attributes.class",
+    "selectors.headerEmails.attributes.for",
+    "selectors.headerEmails.attributes.id",
+    "selectors.headerEmails.attributes.style",
+    "selectors.headerEmails.svg.markup.innerHTML",
+    "selectors.headerName.attributes.class",
+    "selectors.headerName.attributes.for",
+    "selectors.headerName.attributes.id",
+    "selectors.headerName.attributes.style",
+    "selectors.headerName.svg.markup.innerHTML",
+    "selectors.rowActor.attributes.class",
+    "selectors.rowActor.attributes.for",
+    "selectors.rowActor.attributes.id",
+    "selectors.rowActor.attributes.style",
+    "selectors.rowActor.svg.markup.innerHTML",
+    "selectors.rowCreated.attributes.class",
+    "selectors.rowCreated.attributes.for",
+    "selectors.rowCreated.attributes.id",
+    "selectors.rowCreated.attributes.style",
+    "selectors.rowCreated.svg.markup.innerHTML",
+    "selectors.rowEmails.attributes.class",
+    "selectors.rowEmails.attributes.for",
+    "selectors.rowEmails.attributes.id",
+    "selectors.rowEmails.attributes.style",
+    "selectors.rowEmails.svg.markup.innerHTML",
+    "selectors.rowFirst.attributes.class",
+    "selectors.rowFirst.attributes.for",
+    "selectors.rowFirst.attributes.id",
+    "selectors.rowFirst.attributes.style",
+    "selectors.rowFirst.svg.markup.innerHTML",
+    "selectors.rowName.attributes.class",
+    "selectors.rowName.attributes.for",
+    "selectors.rowName.attributes.id",
+    "selectors.rowName.attributes.style",
+    "selectors.rowName.svg.markup.innerHTML"
+  ],
+  "capture": {
+    "reference": {
+      "selectors": {
+        "container": "[id^=\"record-table-people\"]",
+        "headerName": ".header-cell.record-table-column-field-0",
+        "headerEmails": ".header-cell.record-table-column-field-1",
+        "headerActor": ".header-cell.record-table-column-field-2",
+        "headerCreated": ".header-cell.record-table-column-field-5",
+        "headerAddColumn": ".header-cell.record-table-column-add-column-button",
+        "rowFirst": "div:has(> .table-cell-0-0)",
+        "rowName": ".record-table-column-field-0 .record-table-cell-display",
+        "rowEmails": ".record-table-column-field-1 .record-table-cell-display",
+        "rowActor": ".record-table-column-field-2 .record-table-cell-display",
+        "rowCreated": ".record-table-column-field-5 .record-table-cell-display"
+      },
+      "settleMs": 900,
+      "svgChain": false,
+      "textLen": false,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false,
+      "origin": "http://127.0.0.1:3001",
+      "declaredRoute": "/objects/people",
+      "requires": [
+        "container",
+        "rowFirst"
+      ],
+      "fingerprint": {
+        "url": "http://127.0.0.1:3001/objects/people",
+        "domHash": "689fb34f",
+        "htmlLength": 55637,
+        "nodeCount": 1667,
+        "bodyNodeCount": 481,
+        "headNodeCount": 1183,
+        "pngSha256": "d9147ce1c7168b602c107f8626c77652a0cdecdf7acb3a088bed64d7a0d7ace8"
+      }
+    },
+    "nudge": {
+      "selectors": {
+        "container": ".record-table",
+        "headerName": ".header-cell.record-table-column-field-0",
+        "headerEmails": ".header-cell.record-table-column-field-1",
+        "headerActor": ".header-cell.record-table-column-field-2",
+        "headerCreated": ".header-cell.record-table-column-field-5",
+        "headerAddColumn": ".header-cell.record-table-column-add-column-button",
+        "rowFirst": ".record-table-row",
+        "rowName": ".record-table-row > .record-table-cell:nth-child(3) .record-table-cell-display",
+        "rowEmails": ".record-table-row > .record-table-cell:nth-child(4) .record-table-cell-display",
+        "rowActor": ".record-table-row > .record-table-cell:nth-child(5) .record-table-cell-display",
+        "rowCreated": ".record-table-row > .record-table-cell:nth-child(8) .record-table-cell-display"
+      },
+      "settleMs": 900,
+      "svgChain": false,
+      "textLen": false,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false,
+      "origin": "http://127.0.0.1:3097",
+      "declaredRoute": "/objects/people",
+      "requires": [
+        "container",
+        "rowFirst"
+      ],
+      "fingerprint": {
+        "url": "http://127.0.0.1:3097/objects/people",
+        "domHash": "e552cc25",
+        "htmlLength": 22844,
+        "nodeCount": 312,
+        "bodyNodeCount": 268,
+        "headNodeCount": 41,
+        "pngSha256": "9247ca005369268a6ad567a54bc57f0e47b5eb7f204e9d50819862b2f1e4fe9e"
+      }
+    }
+  },
+  "differenceCount": 1116,
+  "differences": [
+    {
+      "path": "ready",
+      "reference": "ready",
+      "nudge": "TIMEOUT"
+    },
+    {
+      "path": "selectors.container.children[0].rect.bottom",
+      "reference": 779
+    },
+    {
+      "path": "selectors.container.children[0].rect.height",
+      "reference": 33
+    },
+    {
+      "path": "selectors.container.children[0].rect.right",
+      "reference": -121
+    },
+    {
+      "path": "selectors.container.children[0].rect.width",
+      "reference": 1340
+    },
+    {
+      "path": "selectors.container.children[0].rect.x",
+      "reference": 221
+    },
+    {
+      "path": "selectors.container.children[0].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.container.children[0].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.container.children[0].text",
+      "reference": "NameContact's nameEmailsContact's EmailsCreated byThe creator of the recordCompanyContact's companyPhonesContact's phone numbersCreation dateCreation dateJob Ti"
+    },
+    {
+      "path": "selectors.container.children[1].rect.bottom",
+      "reference": 714
+    },
+    {
+      "path": "selectors.container.children[1].rect.height",
+      "reference": 65
+    },
+    {
+      "path": "selectors.container.children[1].rect.right",
+      "reference": -121
+    },
+    {
+      "path": "selectors.container.children[1].rect.width",
+      "reference": 1340
+    },
+    {
+      "path": "selectors.container.children[1].rect.x",
+      "reference": 221
+    },
+    {
+      "path": "selectors.container.children[1].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.container.children[1].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.container.children[1].text",
+      "reference": "BBob Diaz- 8 days agoAdd New"
+    },
+    {
+      "path": "selectors.container.children[2].rect.bottom",
+      "reference": 682
+    },
+    {
+      "path": "selectors.container.children[2].rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.container.children[2].rect.right",
+      "reference": -121
+    },
+    {
+      "path": "selectors.container.children[2].rect.width",
+      "reference": 1340
+    },
+    {
+      "path": "selectors.container.children[2].rect.x",
+      "reference": 221
+    },
+    {
+      "path": "selectors.container.children[2].rect.y",
+      "reference": 186
+    },
+    {
+      "path": "selectors.container.children[2].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.container.children[2].text",
+      "reference": "CalculateUnique of Emails0Empty of Phones100%Earliest of Creation date8 days ago"
+    },
+    {
+      "path": "selectors.container.children[3].rect.bottom",
+      "reference": 682
+    },
+    {
+      "path": "selectors.container.children[3].rect.height",
+      "reference": 0
+    },
+    {
+      "path": "selectors.container.children[3].rect.right",
+      "reference": -121
+    },
+    {
+      "path": "selectors.container.children[3].rect.width",
+      "reference": 1340
+    },
+    {
+      "path": "selectors.container.children[3].rect.x",
+      "reference": 221
+    },
+    {
+      "path": "selectors.container.children[3].rect.y",
+      "reference": 218
+    },
+    {
+      "path": "selectors.container.children[3].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.container.children[3].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.container.found",
+      "reference": true,
+      "nudge": false
+    },
+    {
+      "path": "selectors.container.matchCount",
+      "reference": 1,
+      "nudge": 0,
+      "delta": -1
+    },
+    {
+      "path": "selectors.container.rect.bottom",
+      "reference": 682
+    },
+    {
+      "path": "selectors.container.rect.height",
+      "reference": 130
+    },
+    {
+      "path": "selectors.container.rect.right",
+      "reference": -121
+    },
+    {
+      "path": "selectors.container.rect.width",
+      "reference": 1340
+    },
+    {
+      "path": "selectors.container.rect.x",
+      "reference": 221
+    },
+    {
+      "path": "selectors.container.rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.container.style.alignItems",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.container.style.alignSelf",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.container.style.animationDelay",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.container.style.animationDuration",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.container.style.animationFillMode",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.container.style.animationName",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.container.style.animationPlayState",
+      "reference": "running"
+    },
+    {
+      "path": "selectors.container.style.animationTimingFunction",
+      "reference": "ease"
+    },
+    {
+      "path": "selectors.container.style.background",
+      "reference": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.container.style.backgroundColor",
+      "reference": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "path": "selectors.container.style.backgroundImage",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.container.style.border",
+      "reference": "0px none color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.container.style.borderRadius",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.container.style.bottom",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.container.style.boxShadow",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.container.style.color",
+      "reference": "color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.container.style.display",
+      "reference": "flex"
+    },
+    {
+      "path": "selectors.container.style.flexDirection",
+      "reference": "column"
+    },
+    {
+      "path": "selectors.container.style.flexWrap",
+      "reference": "nowrap"
+    },
+    {
+      "path": "selectors.container.style.fontFamily",
+      "reference": "Inter, sans-serif"
+    },
+    {
+      "path": "selectors.container.style.fontSize",
+      "reference": "13px"
+    },
+    {
+      "path": "selectors.container.style.fontStyle",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.container.style.fontWeight",
+      "reference": "400"
+    },
+    {
+      "path": "selectors.container.style.gap",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.container.style.gridTemplateColumns",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.container.style.gridTemplateRows",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.container.style.height",
+      "reference": "130px"
+    },
+    {
+      "path": "selectors.container.style.inset",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.container.style.justifyContent",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.container.style.left",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.container.style.letterSpacing",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.container.style.lineHeight",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.container.style.margin",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.container.style.maxHeight",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.container.style.maxWidth",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.container.style.minHeight",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.container.style.minWidth",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.container.style.opacity",
+      "reference": "1"
+    },
+    {
+      "path": "selectors.container.style.outline",
+      "reference": "color(display-p3 0.922 0.922 0.922) none 3px"
+    },
+    {
+      "path": "selectors.container.style.overflow",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.container.style.overflowX",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.container.style.overflowY",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.container.style.padding",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.container.style.position",
+      "reference": "relative"
+    },
+    {
+      "path": "selectors.container.style.right",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.container.style.textAlign",
+      "reference": "start"
+    },
+    {
+      "path": "selectors.container.style.textDecoration",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.container.style.textTransform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.container.style.top",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.container.style.transform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.container.style.transition",
+      "reference": "all"
+    },
+    {
+      "path": "selectors.container.style.whiteSpace",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.container.style.width",
+      "reference": "1340px"
+    },
+    {
+      "path": "selectors.container.style.zIndex",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.container.svg.height",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.class",
+      "reference": "tabler-icon tabler-icon-user "
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.fill",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.height",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.stroke",
+      "reference": "currentColor"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.stroke-linecap",
+      "reference": "round"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.stroke-linejoin",
+      "reference": "round"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.stroke-width",
+      "reference": "2"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.viewBox",
+      "reference": "0 0 24 24"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.width",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.xmlns",
+      "reference": "http://www.w3.org/2000/svg"
+    },
+    {
+      "path": "selectors.container.svg.rect.bottom",
+      "reference": 788
+    },
+    {
+      "path": "selectors.container.svg.rect.height",
+      "reference": 16
+    },
+    {
+      "path": "selectors.container.svg.rect.right",
+      "reference": 1155
+    },
+    {
+      "path": "selectors.container.svg.rect.width",
+      "reference": 16
+    },
+    {
+      "path": "selectors.container.svg.rect.x",
+      "reference": 269
+    },
+    {
+      "path": "selectors.container.svg.rect.y",
+      "reference": 96
+    },
+    {
+      "path": "selectors.container.svg.stroke",
+      "reference": "currentColor"
+    },
+    {
+      "path": "selectors.container.svg.width",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.container.tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.container.text",
+      "reference": "[id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-0 { width: var(--record-table-column-field-0); min-width: var(--record-table-column-field-0); max-width: var(--record-table-column-field-0); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-1 { width: var(--record-table-column-field-1); min-width: var(--record-table-column-field-1); max-width: var(--record-table-column-field-1); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-2 { width: var(--record-table-column-field-2); min-width: var(--record-table-column-field-2); max-width: var(--record-table-column-field-2); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-3 { width: var(--record-table-column-field-3); min-width: var(--record-table-column-field-3); max-width: var(--record-table-column-field-3); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-4 { width: var(--record-table-column-field-4); min-width: var(--record-table-column-field-4); max-width: var(--record-table-column-field-4); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-5 { width: var(--record-table-column-field-5); min-width: var(--record-table-column-field-5); max-width: var(--record-table-column-field-5); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-6 { width: var(--record-table-column-field-6); min-width: var(--record-table-column-field-6); max-width: var(--record-table-column-field-6); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-7 { width: var(--record-table-column-field-7); min-width: var(--record-table-column-field-7); max-width: var(--record-table-column-field-7); }NameContact's nameEmailsContact's EmailsCreated byThe creator of the recordCompanyContact's companyPhonesContact's phone numbersCreation dateCreation dateJob TitleContact's job titleLinkedinContact's Linkedin accountBBob Diaz- 8 days agoAdd NewCalculateUnique of Emails0Empty of Phones100%Earliest of Creation date8 days ago"
+    },
+    {
+      "path": "selectors.headerActor.children[0].rect.bottom",
+      "reference": 781
+    },
+    {
+      "path": "selectors.headerActor.children[0].rect.height",
+      "reference": 31
+    },
+    {
+      "path": "selectors.headerActor.children[0].rect.right",
+      "reference": 810
+    },
+    {
+      "path": "selectors.headerActor.children[0].rect.width",
+      "reference": 10
+    },
+    {
+      "path": "selectors.headerActor.children[0].rect.x",
+      "reference": 620
+    },
+    {
+      "path": "selectors.headerActor.children[0].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerActor.children[0].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerActor.children[0].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerActor.children[1].rect.bottom",
+      "reference": 781
+    },
+    {
+      "path": "selectors.headerActor.children[1].rect.height",
+      "reference": 31
+    },
+    {
+      "path": "selectors.headerActor.children[1].rect.right",
+      "reference": 670
+    },
+    {
+      "path": "selectors.headerActor.children[1].rect.width",
+      "reference": 149
+    },
+    {
+      "path": "selectors.headerActor.children[1].rect.x",
+      "reference": 621
+    },
+    {
+      "path": "selectors.headerActor.children[1].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerActor.children[1].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerActor.children[1].text",
+      "reference": "Created byThe creator of the record"
+    },
+    {
+      "path": "selectors.headerActor.children[2].rect.bottom",
+      "reference": 781
+    },
+    {
+      "path": "selectors.headerActor.children[2].rect.height",
+      "reference": 31
+    },
+    {
+      "path": "selectors.headerActor.children[2].rect.right",
+      "reference": 669
+    },
+    {
+      "path": "selectors.headerActor.children[2].rect.width",
+      "reference": 10
+    },
+    {
+      "path": "selectors.headerActor.children[2].rect.x",
+      "reference": 761
+    },
+    {
+      "path": "selectors.headerActor.children[2].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerActor.children[2].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerActor.children[2].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerActor.found",
+      "reference": true,
+      "nudge": false
+    },
+    {
+      "path": "selectors.headerActor.matchCount",
+      "reference": 1,
+      "nudge": 0,
+      "delta": -1
+    },
+    {
+      "path": "selectors.headerActor.rect.bottom",
+      "reference": 780
+    },
+    {
+      "path": "selectors.headerActor.rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.headerActor.rect.right",
+      "reference": 669
+    },
+    {
+      "path": "selectors.headerActor.rect.width",
+      "reference": 150
+    },
+    {
+      "path": "selectors.headerActor.rect.x",
+      "reference": 621
+    },
+    {
+      "path": "selectors.headerActor.rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerActor.style.alignItems",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerActor.style.alignSelf",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.headerActor.style.animationDelay",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.headerActor.style.animationDuration",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.headerActor.style.animationFillMode",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerActor.style.animationName",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerActor.style.animationPlayState",
+      "reference": "running"
+    },
+    {
+      "path": "selectors.headerActor.style.animationTimingFunction",
+      "reference": "ease"
+    },
+    {
+      "path": "selectors.headerActor.style.background",
+      "reference": "color(display-p3 0.09 0.09 0.09) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.headerActor.style.backgroundColor",
+      "reference": "color(display-p3 0.09 0.09 0.09)"
+    },
+    {
+      "path": "selectors.headerActor.style.backgroundImage",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerActor.style.border",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerActor.style.borderRadius",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerActor.style.bottom",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerActor.style.boxShadow",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerActor.style.color",
+      "reference": "color(display-p3 0.506 0.506 0.506)"
+    },
+    {
+      "path": "selectors.headerActor.style.display",
+      "reference": "block"
+    },
+    {
+      "path": "selectors.headerActor.style.flexDirection",
+      "reference": "row"
+    },
+    {
+      "path": "selectors.headerActor.style.flexWrap",
+      "reference": "nowrap"
+    },
+    {
+      "path": "selectors.headerActor.style.fontFamily",
+      "reference": "Inter, sans-serif"
+    },
+    {
+      "path": "selectors.headerActor.style.fontSize",
+      "reference": "13px"
+    },
+    {
+      "path": "selectors.headerActor.style.fontStyle",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerActor.style.fontWeight",
+      "reference": "400"
+    },
+    {
+      "path": "selectors.headerActor.style.gap",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerActor.style.gridTemplateColumns",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerActor.style.gridTemplateRows",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerActor.style.height",
+      "reference": "32px"
+    },
+    {
+      "path": "selectors.headerActor.style.inset",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerActor.style.justifyContent",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerActor.style.left",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerActor.style.letterSpacing",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerActor.style.lineHeight",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerActor.style.margin",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerActor.style.maxHeight",
+      "reference": "32px"
+    },
+    {
+      "path": "selectors.headerActor.style.maxWidth",
+      "reference": "150px"
+    },
+    {
+      "path": "selectors.headerActor.style.minHeight",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerActor.style.minWidth",
+      "reference": "150px"
+    },
+    {
+      "path": "selectors.headerActor.style.opacity",
+      "reference": "1"
+    },
+    {
+      "path": "selectors.headerActor.style.outline",
+      "reference": "color(display-p3 0.506 0.506 0.506) none 3px"
+    },
+    {
+      "path": "selectors.headerActor.style.overflow",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.headerActor.style.overflowX",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.headerActor.style.overflowY",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.headerActor.style.padding",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerActor.style.position",
+      "reference": "relative"
+    },
+    {
+      "path": "selectors.headerActor.style.right",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerActor.style.textAlign",
+      "reference": "left"
+    },
+    {
+      "path": "selectors.headerActor.style.textDecoration",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerActor.style.textTransform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerActor.style.top",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerActor.style.transform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerActor.style.transition",
+      "reference": "all"
+    },
+    {
+      "path": "selectors.headerActor.style.whiteSpace",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerActor.style.width",
+      "reference": "150px"
+    },
+    {
+      "path": "selectors.headerActor.style.zIndex",
+      "reference": "10"
+    },
+    {
+      "path": "selectors.headerActor.svg.height",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerActor.svg.markup.attributes.class",
+      "reference": "tabler-icon tabler-icon-creative-commons-sa "
+    },
+    {
+      "path": "selectors.headerActor.svg.markup.attributes.fill",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerActor.svg.markup.attributes.height",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerActor.svg.markup.attributes.stroke",
+      "reference": "currentColor"
+    },
+    {
+      "path": "selectors.headerActor.svg.markup.attributes.stroke-linecap",
+      "reference": "round"
+    },
+    {
+      "path": "selectors.headerActor.svg.markup.attributes.stroke-linejoin",
+      "reference": "round"
+    },
+    {
+      "path": "selectors.headerActor.svg.markup.attributes.stroke-width",
+      "reference": "2"
+    },
+    {
+      "path": "selectors.headerActor.svg.markup.attributes.viewBox",
+      "reference": "0 0 24 24"
+    },
+    {
+      "path": "selectors.headerActor.svg.markup.attributes.width",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerActor.svg.markup.attributes.xmlns",
+      "reference": "http://www.w3.org/2000/svg"
+    },
+    {
+      "path": "selectors.headerActor.svg.rect.bottom",
+      "reference": 788
+    },
+    {
+      "path": "selectors.headerActor.svg.rect.height",
+      "reference": 16
+    },
+    {
+      "path": "selectors.headerActor.svg.rect.right",
+      "reference": 795
+    },
+    {
+      "path": "selectors.headerActor.svg.rect.width",
+      "reference": 16
+    },
+    {
+      "path": "selectors.headerActor.svg.rect.x",
+      "reference": 629
+    },
+    {
+      "path": "selectors.headerActor.svg.rect.y",
+      "reference": 96
+    },
+    {
+      "path": "selectors.headerActor.svg.stroke",
+      "reference": "currentColor"
+    },
+    {
+      "path": "selectors.headerActor.svg.width",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerActor.tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerActor.text",
+      "reference": "Created byThe creator of the record"
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].rect.bottom",
+      "reference": 779
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].rect.height",
+      "reference": 33
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].rect.right",
+      "reference": 1210
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].rect.width",
+      "reference": 10
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].rect.x",
+      "reference": 220
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.bottom",
+      "reference": 780
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.right",
+      "reference": -113
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.width",
+      "reference": 32
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.x",
+      "reference": 1521
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerAddColumn.found",
+      "reference": true,
+      "nudge": false
+    },
+    {
+      "path": "selectors.headerAddColumn.matchCount",
+      "reference": 1,
+      "nudge": 0,
+      "delta": -1
+    },
+    {
+      "path": "selectors.headerAddColumn.rect.bottom",
+      "reference": 780
+    },
+    {
+      "path": "selectors.headerAddColumn.rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.headerAddColumn.rect.right",
+      "reference": -113
+    },
+    {
+      "path": "selectors.headerAddColumn.rect.width",
+      "reference": 32
+    },
+    {
+      "path": "selectors.headerAddColumn.rect.x",
+      "reference": 1521
+    },
+    {
+      "path": "selectors.headerAddColumn.rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerAddColumn.style.alignItems",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.alignSelf",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.animationDelay",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.animationDuration",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.animationFillMode",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.animationName",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.animationPlayState",
+      "reference": "running"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.animationTimingFunction",
+      "reference": "ease"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.background",
+      "reference": "color(display-p3 0.09 0.09 0.09) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.backgroundColor",
+      "reference": "color(display-p3 0.09 0.09 0.09)"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.backgroundImage",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.border",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerAddColumn.style.borderRadius",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.bottom",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.boxShadow",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.color",
+      "reference": "color(display-p3 0.506 0.506 0.506)"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.display",
+      "reference": "block"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.flexDirection",
+      "reference": "row"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.flexWrap",
+      "reference": "nowrap"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.fontFamily",
+      "reference": "Inter, sans-serif"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.fontSize",
+      "reference": "13px"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.fontStyle",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.fontWeight",
+      "reference": "400"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.gap",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.gridTemplateColumns",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.gridTemplateRows",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.height",
+      "reference": "32px"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.inset",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.justifyContent",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.left",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.letterSpacing",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.lineHeight",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.margin",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.maxHeight",
+      "reference": "32px"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.maxWidth",
+      "reference": "32px"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.minHeight",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.minWidth",
+      "reference": "32px"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.opacity",
+      "reference": "1"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.outline",
+      "reference": "color(display-p3 0.506 0.506 0.506) none 3px"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.overflow",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.overflowX",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.overflowY",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.padding",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.position",
+      "reference": "static"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.right",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.textAlign",
+      "reference": "start"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.textDecoration",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.textTransform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.top",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.transform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.transition",
+      "reference": "all"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.whiteSpace",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.width",
+      "reference": "32px"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.zIndex",
+      "reference": "10"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.height",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.class",
+      "reference": "tabler-icon tabler-icon-plus "
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.fill",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.height",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.stroke",
+      "reference": "currentColor"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.stroke-linecap",
+      "reference": "round"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.stroke-linejoin",
+      "reference": "round"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.stroke-width",
+      "reference": "2"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.viewBox",
+      "reference": "0 0 24 24"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.width",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.xmlns",
+      "reference": "http://www.w3.org/2000/svg"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.bottom",
+      "reference": 788
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.height",
+      "reference": 16
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.right",
+      "reference": -105
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.width",
+      "reference": 16
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.x",
+      "reference": 1529
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.y",
+      "reference": 96
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.stroke",
+      "reference": "currentColor"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.width",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerAddColumn.tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerAddColumn.text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerCreated.children[0].rect.bottom",
+      "reference": 781
+    },
+    {
+      "path": "selectors.headerCreated.children[0].rect.height",
+      "reference": 31
+    },
+    {
+      "path": "selectors.headerCreated.children[0].rect.right",
+      "reference": 360
+    },
+    {
+      "path": "selectors.headerCreated.children[0].rect.width",
+      "reference": 10
+    },
+    {
+      "path": "selectors.headerCreated.children[0].rect.x",
+      "reference": 1070
+    },
+    {
+      "path": "selectors.headerCreated.children[0].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerCreated.children[0].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerCreated.children[0].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.bottom",
+      "reference": 781
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.height",
+      "reference": 31
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.right",
+      "reference": 220
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.width",
+      "reference": 149
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.x",
+      "reference": 1071
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerCreated.children[1].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerCreated.children[1].text",
+      "reference": "Creation dateCreation date"
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.bottom",
+      "reference": 781
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.height",
+      "reference": 31
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.right",
+      "reference": 219
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.width",
+      "reference": 10
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.x",
+      "reference": 1211
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerCreated.children[2].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerCreated.children[2].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerCreated.found",
+      "reference": true,
+      "nudge": false
+    },
+    {
+      "path": "selectors.headerCreated.matchCount",
+      "reference": 1,
+      "nudge": 0,
+      "delta": -1
+    },
+    {
+      "path": "selectors.headerCreated.rect.bottom",
+      "reference": 780
+    },
+    {
+      "path": "selectors.headerCreated.rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.headerCreated.rect.right",
+      "reference": 219
+    },
+    {
+      "path": "selectors.headerCreated.rect.width",
+      "reference": 150
+    },
+    {
+      "path": "selectors.headerCreated.rect.x",
+      "reference": 1071
+    },
+    {
+      "path": "selectors.headerCreated.rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerCreated.style.alignItems",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerCreated.style.alignSelf",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.headerCreated.style.animationDelay",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.headerCreated.style.animationDuration",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.headerCreated.style.animationFillMode",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerCreated.style.animationName",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerCreated.style.animationPlayState",
+      "reference": "running"
+    },
+    {
+      "path": "selectors.headerCreated.style.animationTimingFunction",
+      "reference": "ease"
+    },
+    {
+      "path": "selectors.headerCreated.style.background",
+      "reference": "color(display-p3 0.09 0.09 0.09) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.headerCreated.style.backgroundColor",
+      "reference": "color(display-p3 0.09 0.09 0.09)"
+    },
+    {
+      "path": "selectors.headerCreated.style.backgroundImage",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerCreated.style.border",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerCreated.style.borderRadius",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerCreated.style.bottom",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerCreated.style.boxShadow",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerCreated.style.color",
+      "reference": "color(display-p3 0.506 0.506 0.506)"
+    },
+    {
+      "path": "selectors.headerCreated.style.display",
+      "reference": "block"
+    },
+    {
+      "path": "selectors.headerCreated.style.flexDirection",
+      "reference": "row"
+    },
+    {
+      "path": "selectors.headerCreated.style.flexWrap",
+      "reference": "nowrap"
+    },
+    {
+      "path": "selectors.headerCreated.style.fontFamily",
+      "reference": "Inter, sans-serif"
+    },
+    {
+      "path": "selectors.headerCreated.style.fontSize",
+      "reference": "13px"
+    },
+    {
+      "path": "selectors.headerCreated.style.fontStyle",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerCreated.style.fontWeight",
+      "reference": "400"
+    },
+    {
+      "path": "selectors.headerCreated.style.gap",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerCreated.style.gridTemplateColumns",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerCreated.style.gridTemplateRows",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerCreated.style.height",
+      "reference": "32px"
+    },
+    {
+      "path": "selectors.headerCreated.style.inset",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerCreated.style.justifyContent",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerCreated.style.left",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerCreated.style.letterSpacing",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerCreated.style.lineHeight",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerCreated.style.margin",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerCreated.style.maxHeight",
+      "reference": "32px"
+    },
+    {
+      "path": "selectors.headerCreated.style.maxWidth",
+      "reference": "150px"
+    },
+    {
+      "path": "selectors.headerCreated.style.minHeight",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerCreated.style.minWidth",
+      "reference": "150px"
+    },
+    {
+      "path": "selectors.headerCreated.style.opacity",
+      "reference": "1"
+    },
+    {
+      "path": "selectors.headerCreated.style.outline",
+      "reference": "color(display-p3 0.506 0.506 0.506) none 3px"
+    },
+    {
+      "path": "selectors.headerCreated.style.overflow",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.headerCreated.style.overflowX",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.headerCreated.style.overflowY",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.headerCreated.style.padding",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerCreated.style.position",
+      "reference": "relative"
+    },
+    {
+      "path": "selectors.headerCreated.style.right",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerCreated.style.textAlign",
+      "reference": "left"
+    },
+    {
+      "path": "selectors.headerCreated.style.textDecoration",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerCreated.style.textTransform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerCreated.style.top",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerCreated.style.transform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerCreated.style.transition",
+      "reference": "all"
+    },
+    {
+      "path": "selectors.headerCreated.style.whiteSpace",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerCreated.style.width",
+      "reference": "150px"
+    },
+    {
+      "path": "selectors.headerCreated.style.zIndex",
+      "reference": "10"
+    },
+    {
+      "path": "selectors.headerCreated.svg.height",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerCreated.svg.markup.attributes.class",
+      "reference": "tabler-icon tabler-icon-calendar "
+    },
+    {
+      "path": "selectors.headerCreated.svg.markup.attributes.fill",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerCreated.svg.markup.attributes.height",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerCreated.svg.markup.attributes.stroke",
+      "reference": "currentColor"
+    },
+    {
+      "path": "selectors.headerCreated.svg.markup.attributes.stroke-linecap",
+      "reference": "round"
+    },
+    {
+      "path": "selectors.headerCreated.svg.markup.attributes.stroke-linejoin",
+      "reference": "round"
+    },
+    {
+      "path": "selectors.headerCreated.svg.markup.attributes.stroke-width",
+      "reference": "2"
+    },
+    {
+      "path": "selectors.headerCreated.svg.markup.attributes.viewBox",
+      "reference": "0 0 24 24"
+    },
+    {
+      "path": "selectors.headerCreated.svg.markup.attributes.width",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerCreated.svg.markup.attributes.xmlns",
+      "reference": "http://www.w3.org/2000/svg"
+    },
+    {
+      "path": "selectors.headerCreated.svg.rect.bottom",
+      "reference": 788
+    },
+    {
+      "path": "selectors.headerCreated.svg.rect.height",
+      "reference": 16
+    },
+    {
+      "path": "selectors.headerCreated.svg.rect.right",
+      "reference": 345
+    },
+    {
+      "path": "selectors.headerCreated.svg.rect.width",
+      "reference": 16
+    },
+    {
+      "path": "selectors.headerCreated.svg.rect.x",
+      "reference": 1079
+    },
+    {
+      "path": "selectors.headerCreated.svg.rect.y",
+      "reference": 96
+    },
+    {
+      "path": "selectors.headerCreated.svg.stroke",
+      "reference": "currentColor"
+    },
+    {
+      "path": "selectors.headerCreated.svg.width",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerCreated.tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerCreated.text",
+      "reference": "Creation dateCreation date"
+    },
+    {
+      "path": "selectors.headerEmails.children[0].rect.bottom",
+      "reference": 781
+    },
+    {
+      "path": "selectors.headerEmails.children[0].rect.height",
+      "reference": 31
+    },
+    {
+      "path": "selectors.headerEmails.children[0].rect.right",
+      "reference": 960
+    },
+    {
+      "path": "selectors.headerEmails.children[0].rect.width",
+      "reference": 10
+    },
+    {
+      "path": "selectors.headerEmails.children[0].rect.x",
+      "reference": 470
+    },
+    {
+      "path": "selectors.headerEmails.children[0].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerEmails.children[0].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerEmails.children[0].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.bottom",
+      "reference": 781
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.height",
+      "reference": 31
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.right",
+      "reference": 820
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.width",
+      "reference": 149
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.x",
+      "reference": 471
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerEmails.children[1].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerEmails.children[1].text",
+      "reference": "EmailsContact's Emails"
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.bottom",
+      "reference": 781
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.height",
+      "reference": 31
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.right",
+      "reference": 819
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.width",
+      "reference": 10
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.x",
+      "reference": 611
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerEmails.children[2].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerEmails.children[2].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerEmails.found",
+      "reference": true,
+      "nudge": false
+    },
+    {
+      "path": "selectors.headerEmails.matchCount",
+      "reference": 1,
+      "nudge": 0,
+      "delta": -1
+    },
+    {
+      "path": "selectors.headerEmails.rect.bottom",
+      "reference": 780
+    },
+    {
+      "path": "selectors.headerEmails.rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.headerEmails.rect.right",
+      "reference": 819
+    },
+    {
+      "path": "selectors.headerEmails.rect.width",
+      "reference": 150
+    },
+    {
+      "path": "selectors.headerEmails.rect.x",
+      "reference": 471
+    },
+    {
+      "path": "selectors.headerEmails.rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerEmails.style.alignItems",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerEmails.style.alignSelf",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.headerEmails.style.animationDelay",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.headerEmails.style.animationDuration",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.headerEmails.style.animationFillMode",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerEmails.style.animationName",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerEmails.style.animationPlayState",
+      "reference": "running"
+    },
+    {
+      "path": "selectors.headerEmails.style.animationTimingFunction",
+      "reference": "ease"
+    },
+    {
+      "path": "selectors.headerEmails.style.background",
+      "reference": "color(display-p3 0.09 0.09 0.09) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.headerEmails.style.backgroundColor",
+      "reference": "color(display-p3 0.09 0.09 0.09)"
+    },
+    {
+      "path": "selectors.headerEmails.style.backgroundImage",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerEmails.style.border",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerEmails.style.borderRadius",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerEmails.style.bottom",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerEmails.style.boxShadow",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerEmails.style.color",
+      "reference": "color(display-p3 0.506 0.506 0.506)"
+    },
+    {
+      "path": "selectors.headerEmails.style.display",
+      "reference": "block"
+    },
+    {
+      "path": "selectors.headerEmails.style.flexDirection",
+      "reference": "row"
+    },
+    {
+      "path": "selectors.headerEmails.style.flexWrap",
+      "reference": "nowrap"
+    },
+    {
+      "path": "selectors.headerEmails.style.fontFamily",
+      "reference": "Inter, sans-serif"
+    },
+    {
+      "path": "selectors.headerEmails.style.fontSize",
+      "reference": "13px"
+    },
+    {
+      "path": "selectors.headerEmails.style.fontStyle",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerEmails.style.fontWeight",
+      "reference": "400"
+    },
+    {
+      "path": "selectors.headerEmails.style.gap",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerEmails.style.gridTemplateColumns",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerEmails.style.gridTemplateRows",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerEmails.style.height",
+      "reference": "32px"
+    },
+    {
+      "path": "selectors.headerEmails.style.inset",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerEmails.style.justifyContent",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerEmails.style.left",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerEmails.style.letterSpacing",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerEmails.style.lineHeight",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerEmails.style.margin",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerEmails.style.maxHeight",
+      "reference": "32px"
+    },
+    {
+      "path": "selectors.headerEmails.style.maxWidth",
+      "reference": "150px"
+    },
+    {
+      "path": "selectors.headerEmails.style.minHeight",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerEmails.style.minWidth",
+      "reference": "150px"
+    },
+    {
+      "path": "selectors.headerEmails.style.opacity",
+      "reference": "1"
+    },
+    {
+      "path": "selectors.headerEmails.style.outline",
+      "reference": "color(display-p3 0.506 0.506 0.506) none 3px"
+    },
+    {
+      "path": "selectors.headerEmails.style.overflow",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.headerEmails.style.overflowX",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.headerEmails.style.overflowY",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.headerEmails.style.padding",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerEmails.style.position",
+      "reference": "relative"
+    },
+    {
+      "path": "selectors.headerEmails.style.right",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerEmails.style.textAlign",
+      "reference": "left"
+    },
+    {
+      "path": "selectors.headerEmails.style.textDecoration",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerEmails.style.textTransform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerEmails.style.top",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerEmails.style.transform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerEmails.style.transition",
+      "reference": "all"
+    },
+    {
+      "path": "selectors.headerEmails.style.whiteSpace",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerEmails.style.width",
+      "reference": "150px"
+    },
+    {
+      "path": "selectors.headerEmails.style.zIndex",
+      "reference": "10"
+    },
+    {
+      "path": "selectors.headerEmails.svg.height",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerEmails.svg.markup.attributes.class",
+      "reference": "tabler-icon tabler-icon-mail "
+    },
+    {
+      "path": "selectors.headerEmails.svg.markup.attributes.fill",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerEmails.svg.markup.attributes.height",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerEmails.svg.markup.attributes.stroke",
+      "reference": "currentColor"
+    },
+    {
+      "path": "selectors.headerEmails.svg.markup.attributes.stroke-linecap",
+      "reference": "round"
+    },
+    {
+      "path": "selectors.headerEmails.svg.markup.attributes.stroke-linejoin",
+      "reference": "round"
+    },
+    {
+      "path": "selectors.headerEmails.svg.markup.attributes.stroke-width",
+      "reference": "2"
+    },
+    {
+      "path": "selectors.headerEmails.svg.markup.attributes.viewBox",
+      "reference": "0 0 24 24"
+    },
+    {
+      "path": "selectors.headerEmails.svg.markup.attributes.width",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerEmails.svg.markup.attributes.xmlns",
+      "reference": "http://www.w3.org/2000/svg"
+    },
+    {
+      "path": "selectors.headerEmails.svg.rect.bottom",
+      "reference": 788
+    },
+    {
+      "path": "selectors.headerEmails.svg.rect.height",
+      "reference": 16
+    },
+    {
+      "path": "selectors.headerEmails.svg.rect.right",
+      "reference": 945
+    },
+    {
+      "path": "selectors.headerEmails.svg.rect.width",
+      "reference": 16
+    },
+    {
+      "path": "selectors.headerEmails.svg.rect.x",
+      "reference": 479
+    },
+    {
+      "path": "selectors.headerEmails.svg.rect.y",
+      "reference": 96
+    },
+    {
+      "path": "selectors.headerEmails.svg.stroke",
+      "reference": "currentColor"
+    },
+    {
+      "path": "selectors.headerEmails.svg.width",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerEmails.tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerEmails.text",
+      "reference": "EmailsContact's Emails"
+    },
+    {
+      "path": "selectors.headerName.children[0].rect.bottom",
+      "reference": 780
+    },
+    {
+      "path": "selectors.headerName.children[0].rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.headerName.children[0].rect.right",
+      "reference": 970
+    },
+    {
+      "path": "selectors.headerName.children[0].rect.width",
+      "reference": 209
+    },
+    {
+      "path": "selectors.headerName.children[0].rect.x",
+      "reference": 261
+    },
+    {
+      "path": "selectors.headerName.children[0].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerName.children[0].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerName.children[0].text",
+      "reference": "NameContact's name"
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.bottom",
+      "reference": 781
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.height",
+      "reference": 31
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.right",
+      "reference": 969
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.width",
+      "reference": 10
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.x",
+      "reference": 461
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerName.children[1].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerName.children[1].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerName.found",
+      "reference": true,
+      "nudge": false
+    },
+    {
+      "path": "selectors.headerName.matchCount",
+      "reference": 1,
+      "nudge": 0,
+      "delta": -1
+    },
+    {
+      "path": "selectors.headerName.rect.bottom",
+      "reference": 780
+    },
+    {
+      "path": "selectors.headerName.rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.headerName.rect.right",
+      "reference": 969
+    },
+    {
+      "path": "selectors.headerName.rect.width",
+      "reference": 210
+    },
+    {
+      "path": "selectors.headerName.rect.x",
+      "reference": 261
+    },
+    {
+      "path": "selectors.headerName.rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerName.style.alignItems",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerName.style.alignSelf",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.headerName.style.animationDelay",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.headerName.style.animationDuration",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.headerName.style.animationFillMode",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerName.style.animationName",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerName.style.animationPlayState",
+      "reference": "running"
+    },
+    {
+      "path": "selectors.headerName.style.animationTimingFunction",
+      "reference": "ease"
+    },
+    {
+      "path": "selectors.headerName.style.background",
+      "reference": "color(display-p3 0.09 0.09 0.09) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.headerName.style.backgroundColor",
+      "reference": "color(display-p3 0.09 0.09 0.09)"
+    },
+    {
+      "path": "selectors.headerName.style.backgroundImage",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerName.style.border",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerName.style.borderRadius",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerName.style.bottom",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.headerName.style.boxShadow",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerName.style.color",
+      "reference": "color(display-p3 0.506 0.506 0.506)"
+    },
+    {
+      "path": "selectors.headerName.style.display",
+      "reference": "block"
+    },
+    {
+      "path": "selectors.headerName.style.flexDirection",
+      "reference": "row"
+    },
+    {
+      "path": "selectors.headerName.style.flexWrap",
+      "reference": "nowrap"
+    },
+    {
+      "path": "selectors.headerName.style.fontFamily",
+      "reference": "Inter, sans-serif"
+    },
+    {
+      "path": "selectors.headerName.style.fontSize",
+      "reference": "13px"
+    },
+    {
+      "path": "selectors.headerName.style.fontStyle",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerName.style.fontWeight",
+      "reference": "400"
+    },
+    {
+      "path": "selectors.headerName.style.gap",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerName.style.gridTemplateColumns",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerName.style.gridTemplateRows",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerName.style.height",
+      "reference": "32px"
+    },
+    {
+      "path": "selectors.headerName.style.inset",
+      "reference": "auto 0px auto 40px"
+    },
+    {
+      "path": "selectors.headerName.style.justifyContent",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerName.style.left",
+      "reference": "40px"
+    },
+    {
+      "path": "selectors.headerName.style.letterSpacing",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerName.style.lineHeight",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerName.style.margin",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerName.style.maxHeight",
+      "reference": "32px"
+    },
+    {
+      "path": "selectors.headerName.style.maxWidth",
+      "reference": "210px"
+    },
+    {
+      "path": "selectors.headerName.style.minHeight",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.headerName.style.minWidth",
+      "reference": "210px"
+    },
+    {
+      "path": "selectors.headerName.style.opacity",
+      "reference": "1"
+    },
+    {
+      "path": "selectors.headerName.style.outline",
+      "reference": "color(display-p3 0.506 0.506 0.506) none 3px"
+    },
+    {
+      "path": "selectors.headerName.style.overflow",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.headerName.style.overflowX",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.headerName.style.overflowY",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.headerName.style.padding",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerName.style.position",
+      "reference": "sticky"
+    },
+    {
+      "path": "selectors.headerName.style.right",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.headerName.style.textAlign",
+      "reference": "left"
+    },
+    {
+      "path": "selectors.headerName.style.textDecoration",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerName.style.textTransform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerName.style.top",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.headerName.style.transform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerName.style.transition",
+      "reference": "all"
+    },
+    {
+      "path": "selectors.headerName.style.whiteSpace",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.headerName.style.width",
+      "reference": "210px"
+    },
+    {
+      "path": "selectors.headerName.style.zIndex",
+      "reference": "14"
+    },
+    {
+      "path": "selectors.headerName.svg.height",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerName.svg.markup.attributes.class",
+      "reference": "tabler-icon tabler-icon-user "
+    },
+    {
+      "path": "selectors.headerName.svg.markup.attributes.fill",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerName.svg.markup.attributes.height",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerName.svg.markup.attributes.stroke",
+      "reference": "currentColor"
+    },
+    {
+      "path": "selectors.headerName.svg.markup.attributes.stroke-linecap",
+      "reference": "round"
+    },
+    {
+      "path": "selectors.headerName.svg.markup.attributes.stroke-linejoin",
+      "reference": "round"
+    },
+    {
+      "path": "selectors.headerName.svg.markup.attributes.stroke-width",
+      "reference": "2"
+    },
+    {
+      "path": "selectors.headerName.svg.markup.attributes.viewBox",
+      "reference": "0 0 24 24"
+    },
+    {
+      "path": "selectors.headerName.svg.markup.attributes.width",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerName.svg.markup.attributes.xmlns",
+      "reference": "http://www.w3.org/2000/svg"
+    },
+    {
+      "path": "selectors.headerName.svg.rect.bottom",
+      "reference": 788
+    },
+    {
+      "path": "selectors.headerName.svg.rect.height",
+      "reference": 16
+    },
+    {
+      "path": "selectors.headerName.svg.rect.right",
+      "reference": 1155
+    },
+    {
+      "path": "selectors.headerName.svg.rect.width",
+      "reference": 16
+    },
+    {
+      "path": "selectors.headerName.svg.rect.x",
+      "reference": 269
+    },
+    {
+      "path": "selectors.headerName.svg.rect.y",
+      "reference": 96
+    },
+    {
+      "path": "selectors.headerName.svg.stroke",
+      "reference": "currentColor"
+    },
+    {
+      "path": "selectors.headerName.svg.width",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerName.tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerName.text",
+      "reference": "NameContact's name"
+    },
+    {
+      "path": "selectors.rowActor.attributes.data-testid",
+      "reference": "editable-cell-display-mode"
+    },
+    {
+      "path": "selectors.rowActor.children[0].rect.bottom",
+      "reference": 747
+    },
+    {
+      "path": "selectors.rowActor.children[0].rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.rowActor.children[0].rect.right",
+      "reference": 670
+    },
+    {
+      "path": "selectors.rowActor.children[0].rect.width",
+      "reference": 141
+    },
+    {
+      "path": "selectors.rowActor.children[0].rect.x",
+      "reference": 629
+    },
+    {
+      "path": "selectors.rowActor.children[0].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowActor.children[0].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowActor.children[0].text",
+      "reference": "-"
+    },
+    {
+      "path": "selectors.rowActor.found",
+      "reference": true,
+      "nudge": false
+    },
+    {
+      "path": "selectors.rowActor.matchCount",
+      "reference": 1,
+      "nudge": 0,
+      "delta": -1
+    },
+    {
+      "path": "selectors.rowActor.rect.bottom",
+      "reference": 747
+    },
+    {
+      "path": "selectors.rowActor.rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.rowActor.rect.right",
+      "reference": 670
+    },
+    {
+      "path": "selectors.rowActor.rect.width",
+      "reference": 149
+    },
+    {
+      "path": "selectors.rowActor.rect.x",
+      "reference": 621
+    },
+    {
+      "path": "selectors.rowActor.rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowActor.style.alignItems",
+      "reference": "center"
+    },
+    {
+      "path": "selectors.rowActor.style.alignSelf",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowActor.style.animationDelay",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.rowActor.style.animationDuration",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.rowActor.style.animationFillMode",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowActor.style.animationName",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowActor.style.animationPlayState",
+      "reference": "running"
+    },
+    {
+      "path": "selectors.rowActor.style.animationTimingFunction",
+      "reference": "ease"
+    },
+    {
+      "path": "selectors.rowActor.style.background",
+      "reference": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.rowActor.style.backgroundColor",
+      "reference": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "path": "selectors.rowActor.style.backgroundImage",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowActor.style.border",
+      "reference": "0px none color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.rowActor.style.borderRadius",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowActor.style.bottom",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowActor.style.boxShadow",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowActor.style.color",
+      "reference": "color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.rowActor.style.display",
+      "reference": "flex"
+    },
+    {
+      "path": "selectors.rowActor.style.flexDirection",
+      "reference": "row"
+    },
+    {
+      "path": "selectors.rowActor.style.flexWrap",
+      "reference": "nowrap"
+    },
+    {
+      "path": "selectors.rowActor.style.fontFamily",
+      "reference": "Inter, sans-serif"
+    },
+    {
+      "path": "selectors.rowActor.style.fontSize",
+      "reference": "13px"
+    },
+    {
+      "path": "selectors.rowActor.style.fontStyle",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowActor.style.fontWeight",
+      "reference": "400"
+    },
+    {
+      "path": "selectors.rowActor.style.gap",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowActor.style.gridTemplateColumns",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowActor.style.gridTemplateRows",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowActor.style.height",
+      "reference": "32px"
+    },
+    {
+      "path": "selectors.rowActor.style.inset",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowActor.style.justifyContent",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowActor.style.left",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowActor.style.letterSpacing",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowActor.style.lineHeight",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowActor.style.margin",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowActor.style.maxHeight",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowActor.style.maxWidth",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowActor.style.minHeight",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowActor.style.minWidth",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowActor.style.opacity",
+      "reference": "1"
+    },
+    {
+      "path": "selectors.rowActor.style.outline",
+      "reference": "color(display-p3 0.922 0.922 0.922) none 3px"
+    },
+    {
+      "path": "selectors.rowActor.style.overflow",
+      "reference": "hidden"
+    },
+    {
+      "path": "selectors.rowActor.style.overflowX",
+      "reference": "hidden"
+    },
+    {
+      "path": "selectors.rowActor.style.overflowY",
+      "reference": "hidden"
+    },
+    {
+      "path": "selectors.rowActor.style.padding",
+      "reference": "0px 0px 0px 8px"
+    },
+    {
+      "path": "selectors.rowActor.style.position",
+      "reference": "static"
+    },
+    {
+      "path": "selectors.rowActor.style.right",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowActor.style.textAlign",
+      "reference": "left"
+    },
+    {
+      "path": "selectors.rowActor.style.textDecoration",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowActor.style.textTransform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowActor.style.top",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowActor.style.transform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowActor.style.transition",
+      "reference": "all"
+    },
+    {
+      "path": "selectors.rowActor.style.whiteSpace",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowActor.style.width",
+      "reference": "149px"
+    },
+    {
+      "path": "selectors.rowActor.style.zIndex",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowActor.svg",
+      "reference": null
+    },
+    {
+      "path": "selectors.rowActor.tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowActor.text",
+      "reference": "-"
+    },
+    {
+      "path": "selectors.rowCreated.attributes.data-testid",
+      "reference": "editable-cell-display-mode"
+    },
+    {
+      "path": "selectors.rowCreated.children[0].rect.bottom",
+      "reference": 747
+    },
+    {
+      "path": "selectors.rowCreated.children[0].rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.rowCreated.children[0].rect.right",
+      "reference": 220
+    },
+    {
+      "path": "selectors.rowCreated.children[0].rect.width",
+      "reference": 141
+    },
+    {
+      "path": "selectors.rowCreated.children[0].rect.x",
+      "reference": 1079
+    },
+    {
+      "path": "selectors.rowCreated.children[0].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowCreated.children[0].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowCreated.children[0].text",
+      "reference": "8 days ago"
+    },
+    {
+      "path": "selectors.rowCreated.found",
+      "reference": true,
+      "nudge": false
+    },
+    {
+      "path": "selectors.rowCreated.matchCount",
+      "reference": 1,
+      "nudge": 0,
+      "delta": -1
+    },
+    {
+      "path": "selectors.rowCreated.rect.bottom",
+      "reference": 747
+    },
+    {
+      "path": "selectors.rowCreated.rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.rowCreated.rect.right",
+      "reference": 220
+    },
+    {
+      "path": "selectors.rowCreated.rect.width",
+      "reference": 149
+    },
+    {
+      "path": "selectors.rowCreated.rect.x",
+      "reference": 1071
+    },
+    {
+      "path": "selectors.rowCreated.rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowCreated.style.alignItems",
+      "reference": "center"
+    },
+    {
+      "path": "selectors.rowCreated.style.alignSelf",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.style.animationDelay",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.rowCreated.style.animationDuration",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.rowCreated.style.animationFillMode",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.animationName",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.animationPlayState",
+      "reference": "running"
+    },
+    {
+      "path": "selectors.rowCreated.style.animationTimingFunction",
+      "reference": "ease"
+    },
+    {
+      "path": "selectors.rowCreated.style.background",
+      "reference": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.rowCreated.style.backgroundColor",
+      "reference": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "path": "selectors.rowCreated.style.backgroundImage",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.border",
+      "reference": "0px none color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.rowCreated.style.borderRadius",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowCreated.style.bottom",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.style.boxShadow",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.color",
+      "reference": "color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.rowCreated.style.display",
+      "reference": "flex"
+    },
+    {
+      "path": "selectors.rowCreated.style.flexDirection",
+      "reference": "row"
+    },
+    {
+      "path": "selectors.rowCreated.style.flexWrap",
+      "reference": "nowrap"
+    },
+    {
+      "path": "selectors.rowCreated.style.fontFamily",
+      "reference": "Inter, sans-serif"
+    },
+    {
+      "path": "selectors.rowCreated.style.fontSize",
+      "reference": "13px"
+    },
+    {
+      "path": "selectors.rowCreated.style.fontStyle",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowCreated.style.fontWeight",
+      "reference": "400"
+    },
+    {
+      "path": "selectors.rowCreated.style.gap",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowCreated.style.gridTemplateColumns",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.gridTemplateRows",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.height",
+      "reference": "32px"
+    },
+    {
+      "path": "selectors.rowCreated.style.inset",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.style.justifyContent",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowCreated.style.left",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.style.letterSpacing",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowCreated.style.lineHeight",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowCreated.style.margin",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowCreated.style.maxHeight",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.maxWidth",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.minHeight",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.style.minWidth",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.style.opacity",
+      "reference": "1"
+    },
+    {
+      "path": "selectors.rowCreated.style.outline",
+      "reference": "color(display-p3 0.922 0.922 0.922) none 3px"
+    },
+    {
+      "path": "selectors.rowCreated.style.overflow",
+      "reference": "hidden"
+    },
+    {
+      "path": "selectors.rowCreated.style.overflowX",
+      "reference": "hidden"
+    },
+    {
+      "path": "selectors.rowCreated.style.overflowY",
+      "reference": "hidden"
+    },
+    {
+      "path": "selectors.rowCreated.style.padding",
+      "reference": "0px 0px 0px 8px"
+    },
+    {
+      "path": "selectors.rowCreated.style.position",
+      "reference": "static"
+    },
+    {
+      "path": "selectors.rowCreated.style.right",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.style.textAlign",
+      "reference": "left"
+    },
+    {
+      "path": "selectors.rowCreated.style.textDecoration",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.textTransform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.top",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.style.transform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.transition",
+      "reference": "all"
+    },
+    {
+      "path": "selectors.rowCreated.style.whiteSpace",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowCreated.style.width",
+      "reference": "149px"
+    },
+    {
+      "path": "selectors.rowCreated.style.zIndex",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.svg",
+      "reference": null
+    },
+    {
+      "path": "selectors.rowCreated.tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowCreated.text",
+      "reference": "8 days ago"
+    },
+    {
+      "path": "selectors.rowEmails.attributes.data-testid",
+      "reference": "editable-cell-display-mode"
+    },
+    {
+      "path": "selectors.rowEmails.children[0].rect.bottom",
+      "reference": 747
+    },
+    {
+      "path": "selectors.rowEmails.children[0].rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.rowEmails.children[0].rect.right",
+      "reference": 820
+    },
+    {
+      "path": "selectors.rowEmails.children[0].rect.width",
+      "reference": 141
+    },
+    {
+      "path": "selectors.rowEmails.children[0].rect.x",
+      "reference": 479
+    },
+    {
+      "path": "selectors.rowEmails.children[0].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowEmails.children[0].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowEmails.children[0].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.rowEmails.found",
+      "reference": true,
+      "nudge": false
+    },
+    {
+      "path": "selectors.rowEmails.matchCount",
+      "reference": 1,
+      "nudge": 0,
+      "delta": -1
+    },
+    {
+      "path": "selectors.rowEmails.rect.bottom",
+      "reference": 747
+    },
+    {
+      "path": "selectors.rowEmails.rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.rowEmails.rect.right",
+      "reference": 820
+    },
+    {
+      "path": "selectors.rowEmails.rect.width",
+      "reference": 149
+    },
+    {
+      "path": "selectors.rowEmails.rect.x",
+      "reference": 471
+    },
+    {
+      "path": "selectors.rowEmails.rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowEmails.style.alignItems",
+      "reference": "center"
+    },
+    {
+      "path": "selectors.rowEmails.style.alignSelf",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.style.animationDelay",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.rowEmails.style.animationDuration",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.rowEmails.style.animationFillMode",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.animationName",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.animationPlayState",
+      "reference": "running"
+    },
+    {
+      "path": "selectors.rowEmails.style.animationTimingFunction",
+      "reference": "ease"
+    },
+    {
+      "path": "selectors.rowEmails.style.background",
+      "reference": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.rowEmails.style.backgroundColor",
+      "reference": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "path": "selectors.rowEmails.style.backgroundImage",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.border",
+      "reference": "0px none color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.rowEmails.style.borderRadius",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowEmails.style.bottom",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.style.boxShadow",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.color",
+      "reference": "color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.rowEmails.style.display",
+      "reference": "flex"
+    },
+    {
+      "path": "selectors.rowEmails.style.flexDirection",
+      "reference": "row"
+    },
+    {
+      "path": "selectors.rowEmails.style.flexWrap",
+      "reference": "nowrap"
+    },
+    {
+      "path": "selectors.rowEmails.style.fontFamily",
+      "reference": "Inter, sans-serif"
+    },
+    {
+      "path": "selectors.rowEmails.style.fontSize",
+      "reference": "13px"
+    },
+    {
+      "path": "selectors.rowEmails.style.fontStyle",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowEmails.style.fontWeight",
+      "reference": "400"
+    },
+    {
+      "path": "selectors.rowEmails.style.gap",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowEmails.style.gridTemplateColumns",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.gridTemplateRows",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.height",
+      "reference": "32px"
+    },
+    {
+      "path": "selectors.rowEmails.style.inset",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.style.justifyContent",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowEmails.style.left",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.style.letterSpacing",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowEmails.style.lineHeight",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowEmails.style.margin",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowEmails.style.maxHeight",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.maxWidth",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.minHeight",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.style.minWidth",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.style.opacity",
+      "reference": "1"
+    },
+    {
+      "path": "selectors.rowEmails.style.outline",
+      "reference": "color(display-p3 0.922 0.922 0.922) none 3px"
+    },
+    {
+      "path": "selectors.rowEmails.style.overflow",
+      "reference": "hidden"
+    },
+    {
+      "path": "selectors.rowEmails.style.overflowX",
+      "reference": "hidden"
+    },
+    {
+      "path": "selectors.rowEmails.style.overflowY",
+      "reference": "hidden"
+    },
+    {
+      "path": "selectors.rowEmails.style.padding",
+      "reference": "0px 0px 0px 8px"
+    },
+    {
+      "path": "selectors.rowEmails.style.position",
+      "reference": "static"
+    },
+    {
+      "path": "selectors.rowEmails.style.right",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.style.textAlign",
+      "reference": "left"
+    },
+    {
+      "path": "selectors.rowEmails.style.textDecoration",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.textTransform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.top",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.style.transform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.transition",
+      "reference": "all"
+    },
+    {
+      "path": "selectors.rowEmails.style.whiteSpace",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowEmails.style.width",
+      "reference": "149px"
+    },
+    {
+      "path": "selectors.rowEmails.style.zIndex",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.svg",
+      "reference": null
+    },
+    {
+      "path": "selectors.rowEmails.tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowEmails.text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.rowFirst.attributes.data-active",
+      "reference": "false"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.data-focused",
+      "reference": "false"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.data-selectable-id",
+      "reference": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.data-testid",
+      "reference": "row-id-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.bottom",
+      "reference": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.height",
+      "reference": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.right",
+      "reference": 1207
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.width",
+      "reference": 12
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.x",
+      "reference": 221
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[0].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[0].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[10].rect.bottom",
+      "reference": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[10].rect.height",
+      "reference": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[10].rect.right",
+      "reference": -113
+    },
+    {
+      "path": "selectors.rowFirst.children[10].rect.width",
+      "reference": 32
+    },
+    {
+      "path": "selectors.rowFirst.children[10].rect.x",
+      "reference": 1521
+    },
+    {
+      "path": "selectors.rowFirst.children[10].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[10].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[10].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[11].rect.bottom",
+      "reference": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[11].rect.height",
+      "reference": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[11].rect.right",
+      "reference": -113
+    },
+    {
+      "path": "selectors.rowFirst.children[11].rect.width",
+      "reference": 0
+    },
+    {
+      "path": "selectors.rowFirst.children[11].rect.x",
+      "reference": 1553
+    },
+    {
+      "path": "selectors.rowFirst.children[11].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[11].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[11].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[12].rect.bottom",
+      "reference": 780
+    },
+    {
+      "path": "selectors.rowFirst.children[12].rect.height",
+      "reference": 0
+    },
+    {
+      "path": "selectors.rowFirst.children[12].rect.right",
+      "reference": -113
+    },
+    {
+      "path": "selectors.rowFirst.children[12].rect.width",
+      "reference": 1332
+    },
+    {
+      "path": "selectors.rowFirst.children[12].rect.x",
+      "reference": 221
+    },
+    {
+      "path": "selectors.rowFirst.children[12].rect.y",
+      "reference": 120
+    },
+    {
+      "path": "selectors.rowFirst.children[12].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[12].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.bottom",
+      "reference": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.height",
+      "reference": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.right",
+      "reference": 1179
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.width",
+      "reference": 28
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.x",
+      "reference": 233
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[1].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[1].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.bottom",
+      "reference": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.height",
+      "reference": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.right",
+      "reference": 969
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.width",
+      "reference": 210
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.x",
+      "reference": 261
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[2].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[2].text",
+      "reference": "BBob Diaz"
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.bottom",
+      "reference": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.height",
+      "reference": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.right",
+      "reference": 819
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.width",
+      "reference": 150
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.x",
+      "reference": 471
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[3].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[3].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.bottom",
+      "reference": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.height",
+      "reference": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.right",
+      "reference": 669
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.width",
+      "reference": 150
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.x",
+      "reference": 621
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[4].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[4].text",
+      "reference": "-"
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.bottom",
+      "reference": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.height",
+      "reference": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.right",
+      "reference": 519
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.width",
+      "reference": 150
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.x",
+      "reference": 771
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[5].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[5].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.bottom",
+      "reference": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.height",
+      "reference": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.right",
+      "reference": 369
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.width",
+      "reference": 150
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.x",
+      "reference": 921
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[6].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[6].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.bottom",
+      "reference": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.height",
+      "reference": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.right",
+      "reference": 219
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.width",
+      "reference": 150
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.x",
+      "reference": 1071
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[7].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[7].text",
+      "reference": "8 days ago"
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.bottom",
+      "reference": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.height",
+      "reference": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.right",
+      "reference": 69
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.width",
+      "reference": 150
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.x",
+      "reference": 1221
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[8].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[8].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.bottom",
+      "reference": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.height",
+      "reference": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.right",
+      "reference": -81
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.width",
+      "reference": 150
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.x",
+      "reference": 1371
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[9].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[9].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.rowFirst.found",
+      "reference": true,
+      "nudge": false
+    },
+    {
+      "path": "selectors.rowFirst.matchCount",
+      "reference": 1,
+      "nudge": 0,
+      "delta": -1
+    },
+    {
+      "path": "selectors.rowFirst.rect.bottom",
+      "reference": 746
+    },
+    {
+      "path": "selectors.rowFirst.rect.height",
+      "reference": 33
+    },
+    {
+      "path": "selectors.rowFirst.rect.right",
+      "reference": -113
+    },
+    {
+      "path": "selectors.rowFirst.rect.width",
+      "reference": 1332
+    },
+    {
+      "path": "selectors.rowFirst.rect.x",
+      "reference": 221
+    },
+    {
+      "path": "selectors.rowFirst.rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowFirst.style.alignItems",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowFirst.style.alignSelf",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowFirst.style.animationDelay",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.rowFirst.style.animationDuration",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.rowFirst.style.animationFillMode",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.animationName",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.animationPlayState",
+      "reference": "running"
+    },
+    {
+      "path": "selectors.rowFirst.style.animationTimingFunction",
+      "reference": "ease"
+    },
+    {
+      "path": "selectors.rowFirst.style.background",
+      "reference": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.rowFirst.style.backgroundColor",
+      "reference": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "path": "selectors.rowFirst.style.backgroundImage",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.border",
+      "reference": "0px none color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.rowFirst.style.borderRadius",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.bottom",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.boxShadow",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.color",
+      "reference": "color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.rowFirst.style.display",
+      "reference": "flex"
+    },
+    {
+      "path": "selectors.rowFirst.style.flexDirection",
+      "reference": "row"
+    },
+    {
+      "path": "selectors.rowFirst.style.flexWrap",
+      "reference": "nowrap"
+    },
+    {
+      "path": "selectors.rowFirst.style.fontFamily",
+      "reference": "Inter, sans-serif"
+    },
+    {
+      "path": "selectors.rowFirst.style.fontSize",
+      "reference": "13px"
+    },
+    {
+      "path": "selectors.rowFirst.style.fontStyle",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowFirst.style.fontWeight",
+      "reference": "400"
+    },
+    {
+      "path": "selectors.rowFirst.style.gap",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowFirst.style.gridTemplateColumns",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.gridTemplateRows",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.height",
+      "reference": "33px"
+    },
+    {
+      "path": "selectors.rowFirst.style.inset",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.justifyContent",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowFirst.style.left",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.letterSpacing",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowFirst.style.lineHeight",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowFirst.style.margin",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.maxHeight",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.maxWidth",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.minHeight",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.minWidth",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.opacity",
+      "reference": "1"
+    },
+    {
+      "path": "selectors.rowFirst.style.outline",
+      "reference": "color(display-p3 0.922 0.922 0.922) none 3px"
+    },
+    {
+      "path": "selectors.rowFirst.style.overflow",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.rowFirst.style.overflowX",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.rowFirst.style.overflowY",
+      "reference": "visible"
+    },
+    {
+      "path": "selectors.rowFirst.style.padding",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.position",
+      "reference": "relative"
+    },
+    {
+      "path": "selectors.rowFirst.style.right",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.textAlign",
+      "reference": "start"
+    },
+    {
+      "path": "selectors.rowFirst.style.textDecoration",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.textTransform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.top",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.transform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.transition",
+      "reference": "all"
+    },
+    {
+      "path": "selectors.rowFirst.style.whiteSpace",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowFirst.style.width",
+      "reference": "1332px"
+    },
+    {
+      "path": "selectors.rowFirst.style.zIndex",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowFirst.svg.height",
+      "reference": "32"
+    },
+    {
+      "path": "selectors.rowFirst.svg.markup.attributes.fill",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowFirst.svg.markup.attributes.height",
+      "reference": "32"
+    },
+    {
+      "path": "selectors.rowFirst.svg.markup.attributes.width",
+      "reference": "8"
+    },
+    {
+      "path": "selectors.rowFirst.svg.markup.attributes.xmlns",
+      "reference": "http://www.w3.org/2000/svg"
+    },
+    {
+      "path": "selectors.rowFirst.svg.rect.bottom",
+      "reference": 747
+    },
+    {
+      "path": "selectors.rowFirst.svg.rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.rowFirst.svg.rect.right",
+      "reference": 1211
+    },
+    {
+      "path": "selectors.rowFirst.svg.rect.width",
+      "reference": 8
+    },
+    {
+      "path": "selectors.rowFirst.svg.rect.x",
+      "reference": 221
+    },
+    {
+      "path": "selectors.rowFirst.svg.rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowFirst.svg.stroke",
+      "reference": null
+    },
+    {
+      "path": "selectors.rowFirst.svg.width",
+      "reference": "8"
+    },
+    {
+      "path": "selectors.rowFirst.tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.text",
+      "reference": "BBob Diaz- 8 days ago"
+    },
+    {
+      "path": "selectors.rowName.attributes.data-testid",
+      "reference": "editable-cell-display-mode"
+    },
+    {
+      "path": "selectors.rowName.children[0].rect.bottom",
+      "reference": 747
+    },
+    {
+      "path": "selectors.rowName.children[0].rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.rowName.children[0].rect.right",
+      "reference": 970
+    },
+    {
+      "path": "selectors.rowName.children[0].rect.width",
+      "reference": 201
+    },
+    {
+      "path": "selectors.rowName.children[0].rect.x",
+      "reference": 269
+    },
+    {
+      "path": "selectors.rowName.children[0].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowName.children[0].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowName.children[0].text",
+      "reference": "BBob Diaz"
+    },
+    {
+      "path": "selectors.rowName.found",
+      "reference": true,
+      "nudge": false
+    },
+    {
+      "path": "selectors.rowName.matchCount",
+      "reference": 1,
+      "nudge": 0,
+      "delta": -1
+    },
+    {
+      "path": "selectors.rowName.rect.bottom",
+      "reference": 747
+    },
+    {
+      "path": "selectors.rowName.rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.rowName.rect.right",
+      "reference": 970
+    },
+    {
+      "path": "selectors.rowName.rect.width",
+      "reference": 209
+    },
+    {
+      "path": "selectors.rowName.rect.x",
+      "reference": 261
+    },
+    {
+      "path": "selectors.rowName.rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowName.style.alignItems",
+      "reference": "center"
+    },
+    {
+      "path": "selectors.rowName.style.alignSelf",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowName.style.animationDelay",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.rowName.style.animationDuration",
+      "reference": "0s"
+    },
+    {
+      "path": "selectors.rowName.style.animationFillMode",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowName.style.animationName",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowName.style.animationPlayState",
+      "reference": "running"
+    },
+    {
+      "path": "selectors.rowName.style.animationTimingFunction",
+      "reference": "ease"
+    },
+    {
+      "path": "selectors.rowName.style.background",
+      "reference": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.rowName.style.backgroundColor",
+      "reference": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "path": "selectors.rowName.style.backgroundImage",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowName.style.border",
+      "reference": "0px none color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.rowName.style.borderRadius",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowName.style.bottom",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowName.style.boxShadow",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowName.style.color",
+      "reference": "color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.rowName.style.display",
+      "reference": "flex"
+    },
+    {
+      "path": "selectors.rowName.style.flexDirection",
+      "reference": "row"
+    },
+    {
+      "path": "selectors.rowName.style.flexWrap",
+      "reference": "nowrap"
+    },
+    {
+      "path": "selectors.rowName.style.fontFamily",
+      "reference": "Inter, sans-serif"
+    },
+    {
+      "path": "selectors.rowName.style.fontSize",
+      "reference": "13px"
+    },
+    {
+      "path": "selectors.rowName.style.fontStyle",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowName.style.fontWeight",
+      "reference": "400"
+    },
+    {
+      "path": "selectors.rowName.style.gap",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowName.style.gridTemplateColumns",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowName.style.gridTemplateRows",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowName.style.height",
+      "reference": "32px"
+    },
+    {
+      "path": "selectors.rowName.style.inset",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowName.style.justifyContent",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowName.style.left",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowName.style.letterSpacing",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowName.style.lineHeight",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowName.style.margin",
+      "reference": "0px"
+    },
+    {
+      "path": "selectors.rowName.style.maxHeight",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowName.style.maxWidth",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowName.style.minHeight",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowName.style.minWidth",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowName.style.opacity",
+      "reference": "1"
+    },
+    {
+      "path": "selectors.rowName.style.outline",
+      "reference": "color(display-p3 0.922 0.922 0.922) none 3px"
+    },
+    {
+      "path": "selectors.rowName.style.overflow",
+      "reference": "hidden"
+    },
+    {
+      "path": "selectors.rowName.style.overflowX",
+      "reference": "hidden"
+    },
+    {
+      "path": "selectors.rowName.style.overflowY",
+      "reference": "hidden"
+    },
+    {
+      "path": "selectors.rowName.style.padding",
+      "reference": "0px 0px 0px 8px"
+    },
+    {
+      "path": "selectors.rowName.style.position",
+      "reference": "static"
+    },
+    {
+      "path": "selectors.rowName.style.right",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowName.style.textAlign",
+      "reference": "left"
+    },
+    {
+      "path": "selectors.rowName.style.textDecoration",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowName.style.textTransform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowName.style.top",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowName.style.transform",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowName.style.transition",
+      "reference": "all"
+    },
+    {
+      "path": "selectors.rowName.style.whiteSpace",
+      "reference": "normal"
+    },
+    {
+      "path": "selectors.rowName.style.width",
+      "reference": "209px"
+    },
+    {
+      "path": "selectors.rowName.style.zIndex",
+      "reference": "auto"
+    },
+    {
+      "path": "selectors.rowName.svg",
+      "reference": null
+    },
+    {
+      "path": "selectors.rowName.tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowName.text",
+      "reference": "BBob Diaz"
+    }
+  ]
+}
