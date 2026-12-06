@@ -8176,3 +8176,21 @@ count was understated (310/163 instead of 341/180).
 The verdict is still NOT COMPLETE: 180 rows are open, and every one of them now belongs to a lane with
 one owner. The clause table is the completion audit's backbone — a clause with no row cannot be
 called done, and a row with no clause cannot be closed in isolation.
+
+### The audit also proves the PUBLISHED tree came from a green gate
+
+`rust/tools/objective-audit.py` now reads the last batch's chain log OUT OF THE PUBLISHED TREE and
+reports its markers, so the completion audit checks the publishing machinery and not only the
+ledger. On the published tree it reads:
+
+    rust/parity/batch-bm18/gate-2026-12-06-round1/gate-BM18-chain.log
+    GATE_DONE                    yes
+    GATE_RED                     no
+    HARNESS_RC=0                 yes
+    HARNESS_DB_STATE=reachable   yes
+    HARNESS_REDIS_REFUSALS=0     yes
+    HARNESS_DB_LOSS_LINES=0      yes
+
+Those are the stamps that decide whether a red leg is a code verdict or an environment event, and
+the audit states them for the tree anyone reads. A completion claim without them would be a claim
+about a ledger nobody gated.
