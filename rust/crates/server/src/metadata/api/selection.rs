@@ -3260,6 +3260,11 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ),
     ("Role", "workspaceMembers", "[WorkspaceMember!]!"),
     (
+        "RowLevelPermissionPredicate",
+        "operand",
+        "RowLevelPermissionPredicateOperand!",
+    ),
+    (
         "RowLevelRecordsPermissions",
         "predicateGroups",
         "[RowLevelPermissionPredicateGroup!]!",
@@ -3782,6 +3787,8 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("ObjectPermission", "objectMetadataId", "UUID!"),
     ("ObjectPermission", "uneditableFields", "[UUID!]"),
     ("ObjectPermission", "unreadableFields", "[UUID!]"),
+    ("ObjectRecordCount", "objectNamePlural", "String!"),
+    ("ObjectRecordCount", "totalCount", "Int!"),
     ("ObjectRecordEvent", "action", "DatabaseEventAction!"),
     ("ObjectRecordEvent", "objectNameSingular", "String!"),
     ("ObjectRecordEvent", "recordId", "String!"),
@@ -4514,6 +4521,8 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
         "GettingStartedWorkflowPreview",
     ),
     ("githubClaimAuthorizationUrl", "String"),
+    ("getPermissionFlags", "PermissionFlag"),
+    ("getRoles", "Role"),
     ("isApplicationStopped", "Boolean"),
     ("listPlans", "BillingPlan"),
     ("mcpServer", "McpServer"),
@@ -4555,6 +4564,10 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
         "TwoFactorAuthenticationRecoveryStatus",
     ),
     ("unsubscribeTopics", "UnsubscribeTopic"),
+    (
+        "upsertRowLevelPermissionRules",
+        "UpsertRowLevelPermissionRulesResult",
+    ),
     ("usageLimits", "UsageLimit"),
     ("usageQuotaDefinitions", "UsageQuotaDefinitions"),
     ("usageQuotaScopeConsumption", "UsageQuotaScopeConsumption"),
@@ -12012,7 +12025,7 @@ pub fn widget_configuration_typename(configuration_type: &str) -> Option<&'stati
         .map(|(name, _)| *name)
 }
 
-fn known_type(name: &str) -> bool {
+pub(super) fn known_type(name: &str) -> bool {
     !PORT_ONLY_TYPE_NAMES.contains(&name)
         && (TYPE_REGISTRY
             .iter()
@@ -12026,7 +12039,7 @@ fn known_type(name: &str) -> bool {
             }))
 }
 
-fn known_type_names() -> Vec<&'static str> {
+pub(super) fn known_type_names() -> Vec<&'static str> {
     let mut names: Vec<&'static str> = Vec::new();
 
     names.extend(TYPE_REGISTRY.iter().map(|(name, _, _)| *name));
@@ -12048,9 +12061,17 @@ fn known_type_names() -> Vec<&'static str> {
 }
 
 fn unknown_type_error(name: &str, position: Option<(usize, usize)>) -> GraphQlError {
+    unknown_type_error_on(name, position, &known_type_names())
+}
+
+pub(super) fn unknown_type_error_on(
+    name: &str,
+    position: Option<(usize, usize)>,
+    candidates: &[&str],
+) -> GraphQlError {
     let error = GraphQlError::validation(format!(
         "Unknown type \"{name}\".{}",
-        did_you_mean(name, &known_type_names())
+        did_you_mean(name, candidates)
     ));
 
     match position {
@@ -12107,7 +12128,7 @@ fn bare_type(type_ref: &str) -> &str {
     text
 }
 
-fn named_type(type_ref: &str) -> &str {
+pub(super) fn named_type(type_ref: &str) -> &str {
     let mut text = bare_type(type_ref);
     loop {
         let Some(rest) = text.strip_prefix('[') else {
