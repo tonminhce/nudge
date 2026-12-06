@@ -1,0 +1,63 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/permissions-parity/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.98s
+     Running unittests src/lib.rs (/tmp/nudge-target-permissions-parity/debug/deps/nudge_server-55f4afadf9c128da)
+
+running 15 tests
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... ok
+test auth::middleware::tests::an_unknown_type_claim_is_the_reference_invalid_token ... ok
+test metadata::api::graphql::tests::a_truncated_variable_type_expects_a_name ... ok
+test metadata::api::selection::tests::variable_type_mismatches_carry_the_definition_and_use_locations ... ok
+test query::entry::graphql::tests::a_served_workspace_root_reports_no_unknown_variable_type ... ok
+test metadata::api::selection::tests::a_declared_variable_type_mismatch_is_static_and_hides_coercion ... ok
+test query::entry::graphql::tests::the_core_plane_names_the_unknown_variable_type_before_the_unserved_root ... ok
+test query::entry::graphql::tests::the_core_unknown_type_error_points_at_the_type_token_rather_than_the_variable ... ok
+test metadata::api::selection::tests::command_menu_item_payload_selections_are_validated_against_the_union_members ... FAILED
+test metadata::api::selection::tests::a_union_member_fragment_is_validated_against_that_member ... FAILED
+test metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column ... FAILED
+test metadata::api::selection::tests::configuration_requires_a_member_selection ... FAILED
+test workflow::actions::live::live_step_db_tests::a_live_step_of_an_unknown_type_reports_the_reference_frame ... ok
+test query::entry::graphql::tests::the_core_variable_type_universe_is_the_measured_names_and_not_the_declared_schema ... ok
+test metadata::api::graphql::tests::an_undeclared_variable_type_is_named_before_the_unused_variable ... ok
+
+failures:
+
+---- metadata::api::selection::tests::command_menu_item_payload_selections_are_validated_against_the_union_members stdout ----
+
+thread 'metadata::api::selection::tests::command_menu_item_payload_selections_are_validated_against_the_union_members' (59580697) panicked at crates/server/src/metadata/api/selection.rs:19151:9:
+assertion `left == right` failed
+  left: ["Unknown type \"Nope\"."]
+ right: ["Unknown type \"Nope\". Did you mean \"Role\"?"]
+
+---- metadata::api::selection::tests::a_union_member_fragment_is_validated_against_that_member stdout ----
+
+thread 'metadata::api::selection::tests::a_union_member_fragment_is_validated_against_that_member' (59580696) panicked at crates/server/src/metadata/api/selection.rs:18991:9:
+assertion `left == right` failed
+  left: ["Unknown type \"Nope\"."]
+ right: ["Unknown type \"Nope\". Did you mean \"Role\"?"]
+
+---- metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column stdout ----
+
+thread 'metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column' (59580699) panicked at crates/server/src/metadata/api/selection.rs:19792:13:
+assertion `left == right` failed: first error of query{ getPageLayoutWidget(id:"11111111-1111-1111-1111-111111111111"){ position { ... on Nope { x } } } }
+  left: "Unknown type \"Nope\"."
+ right: "Unknown type \"Nope\". Did you mean \"Role\"?"
+
+---- metadata::api::selection::tests::configuration_requires_a_member_selection stdout ----
+
+thread 'metadata::api::selection::tests::configuration_requires_a_member_selection' (59580698) panicked at crates/server/src/metadata/api/selection.rs:19030:9:
+assertion `left == right` failed
+  left: ["Unknown type \"NopeConfiguration\"."]
+ right: ["Unknown type \"NopeConfiguration\". Did you mean \"NotesConfiguration\", \"ChatConfiguration\", \"FilesConfiguration\", \"ViewConfiguration\", or \"FieldConfiguration\"?"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::selection::tests::a_union_member_fragment_is_validated_against_that_member
+    metadata::api::selection::tests::command_menu_item_payload_selections_are_validated_against_the_union_members
+    metadata::api::selection::tests::configuration_requires_a_member_selection
+    metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column
+
+test result: FAILED. 11 passed; 4 failed; 0 ignored; 0 measured; 2778 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP2B_RC=101

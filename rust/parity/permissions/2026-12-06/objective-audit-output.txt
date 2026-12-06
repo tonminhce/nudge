@@ -1,0 +1,80 @@
+OBJECTIVE AUDIT  ref=HEAD  head=fdf8ed26
+scored rows=374  open=125
+open per family: {'CC': 19, 'CO': 1, 'DT': 8, 'FO': 4, 'FR': 3, 'FU': 33, 'KS': 13, 'MO': 5, 'PR': 8, 'UI': 14, 'WF': 17}
+
+ITEM 1 - backend surface
+   | `/metadata` | 475/477 (99.6%) | 569/569 (100.0%) | 92/92 (100.0%) | 4548/4548 (100.0%) | 407/407 (100.0%) |
+   | core `/graphql` | 534/534 (100.0%) | 1296/1296 (100.0%) | 268/268 (100.0%) | 15226/15226 (100.0%) | 534/534 (100.0%) |
+   route-extra rows open: 8
+   PR  row-level permission rules open=8
+   CC  cross-cutting              open=19
+   DT  dto type shapes            open=8
+   WF  workflow tier              open=17
+   CO  coordinator                open=1
+
+ITEM 2 - frontend surface (pages, panels, settings, empty states, cell renderers,
+         filter/sort UI, keyboard shortcuts, focus flow)
+   UI family open=14   KS (hotkeys) open=13   FO (app behaviour) open=4
+
+ITEM 3 - animation parity (transition, duration, easing, icon behavioural state)
+   MO family open=5
+
+ITEM 4 - app behaviour (modal, toast, side panel, command menu, drag, cursor/focus)
+   FO family open=4
+
+PUBLISHED GATE - the last batch's chain log, read from the PUBLISHED tree
+   rust/parity/batch-bm063/gate-2026-12-06-round1/gate-BM063-chain.log
+   GATE_DONE                    yes
+   GATE_RED                     no
+   HARNESS_RC=0                 yes
+   HARNESS_DB_STATE=reachable   yes
+   HARNESS_REDIS_REFUSALS=0     yes
+   HARNESS_DB_LOSS_LINES=0      yes
+
+CAPTURE INVENTORY: 3993 tracked parity artifacts under rust/parity/
+   hotkeys         10 artifacts
+   motion           2 artifacts
+   permissions     17 artifacts
+   app-behaviour   24 artifacts
+   dto             40 artifacts
+   workflow        58 artifacts
+
+CLAUSE COVERAGE - every clause the objective names, and what scores it
+   SCORED REST routes + error contract                   rows=1   artifacts=201
+   UNSCORED GraphQL operations                             rows=0   artifacts=6  
+   SCORED permission rules                               rows=98  artifacts=23 
+   SCORED migrations                                     rows=3   artifacts=2  
+   SCORED webhooks / events / job queue                  rows=23  artifacts=24 
+   SCORED workflow: 23 action types                      rows=7   artifacts=2  
+   SCORED workflow: trigger kinds                        rows=18  artifacts=15 
+   SCORED workflow: Handlebars variables                 rows=22  artifacts=42 
+   SCORED AI agents / skills / MCP                       rows=30  artifacts=208
+   SCORED frontend pages / panels / settings             rows=38  artifacts=379
+   SCORED cell renderers                                 rows=6   artifacts=28 
+   SCORED filter / sort UI                               rows=24  artifacts=57 
+   SCORED keyboard shortcuts                             rows=27  artifacts=23 
+   SCORED focus flow                                     rows=24  artifacts=38 
+   SCORED animation: transition / duration / easing      rows=6   artifacts=15 
+   SCORED icons: colour + behavioural state              rows=7   artifacts=20 
+   SCORED app behaviour: modal / toast / panel / menu / drag rows=57  artifacts=186
+   UNSCORED CLAUSES (no ledger row scores them): GraphQL operations
+
+LOST READINGS - the last measurement could not ask the question for these rows;
+             a CLOSED state here is an EARLIER capture, not a fresh verification
+   PR=28
+   PR       PR-63    ledger state=CLOSED
+   PR       PR-64    ledger state=CLOSED
+   PR       PR-65    ledger state=CLOSED
+   PR       PR-66    ledger state=CLOSED
+   PR       PR-67    ledger state=CLOSED
+   PR       PR-68    ledger state=CLOSED
+   PR       PR-69    ledger state=CLOSED
+   PR       PR-70    ledger state=CLOSED
+   PR       PR-71    ledger state=CLOSED
+   PR       PR-72    ledger state=CLOSED
+   PR       PR-73    ledger state=CLOSED
+   PR       PR-74    ledger state=CLOSED
+   ... and 16 more
+
+VERDICT: NOT COMPLETE (125 rows still open) - no clause may be called done while its rows are open.
+        1 clause(s) have no scored row at all, so this objective is not auditable yet.
