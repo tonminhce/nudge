@@ -21,6 +21,7 @@ import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 PATH = os.environ.get(
     "LEDGER_PATH", "rust/parity/coverage-census-2026-12-05/ledger-rows.md"
@@ -36,6 +37,60 @@ ID_ROW = re.compile(
 COUNTABLE = re.compile(r"^(OPEN(?:-[A-Z]+)?|CLOSED|CEILING)$")
 COUNTABLE_LENIENT = re.compile(r"^(OPEN(?:-[A-Z]+)?|CLOSED|CEILING)\b")
 ID_ANYWHERE = re.compile(r"\b((?:CC|KS|MO|PR|UI|FU|DB|A)-[0-9]+[a-z]?)\b")
+
+# Id families whose ROWS live in another lane's tracked source, referenced here by cross-reference only.
+# Without this the moment a row in this file points at another lane's id, the tally reads that pointer as an
+# unscored finding in THIS file - which is the opposite of what a pointer is for. Resolution is still an
+# assertion: the target file must exist and must carry a countable state row for that exact id, so a stale
+# cross-reference (a row renamed, deleted, or left with a prose state cell) still goes red here.
+CENSUS_SOURCE = Path("rust/parity/coverage-census-2026-12-05/ledger-rows.md")
+FRONTUI_SOURCE = Path("rust/parity/frontui/2026-12-05-ledger-rows.md")
+EXTERNAL = {p.strip(): Path(t.strip()) for p, _, t in
+            (pair.partition("=") for pair in os.environ.get("EXTERNAL_LEDGERS", "").split(",") if "=" in pair)} \
+    or {"FU": FRONTUI_SOURCE, "CC": CENSUS_SOURCE}
+
+
+def resolve_target(prefix):
+    """The tracked file that owns `prefix`, or None if it is not on disk."""
+    here = Path(__file__).resolve().parents[3]              # the file is rust/parity/<dir>/ -> repo root
+    return next((p for p in (EXTERNAL[prefix], here / EXTERNAL[prefix]) if p.exists()), None)
+
+
+def external_prefixes():
+    """Prefixes whose rows live in ANOTHER file than the one being tallied.
+
+    The default map is symmetric (`CC` -> this census source, `FU` -> the front-ui source) so either lane can
+    run the same instrument. But a prefix owned by the file currently under the lens must drop out entirely:
+    counting it would mark a prose-padded row as "resolved externally" and hide the defect this tally exists to
+    print, and it also made the prose tally read ids that were never compared as if they had been.
+    """
+    out = set()
+    for prefix in EXTERNAL:
+        target = resolve_target(prefix)
+        if target is None or target.resolve() != Path(PATH).resolve():
+            out.add(prefix)
+    return out
+
+
+def resolve_external(mentioned, prefixes):
+    """(resolved, unresolved, missing_targets) for ids whose rows belong to another lane's file."""
+    resolved, unresolved, missing = [], [], set()
+    by_prefix = collections.defaultdict(list)
+    for ident in mentioned:
+        for prefix in prefixes:
+            if ident.startswith(prefix + "-"):
+                by_prefix[prefix].append(ident)
+    for prefix, ids in by_prefix.items():
+        target = resolve_target(prefix)
+        if target is None:
+            missing.add(str(EXTERNAL[prefix]))
+            unresolved += sorted(ids)
+            continue
+        other = ID_ROW.findall(target.read_text(encoding="utf8"))
+        have = {i for i, s in other if COUNTABLE.match(s)}
+        resolved += sorted(set(ids) & have)
+        unresolved += sorted(set(ids) - have)
+    return sorted(resolved), sorted(unresolved), sorted(missing)
 
 
 def load(rev):
@@ -76,9 +131,27 @@ def main():
         counted_all = [c for s in sections for c in s["counted"]]
         uncounted_all = [c for s in sections for c in s["uncounted"]]
         ids_counted = {c[0] for c in counted_all}
-        # Every id mentioned anywhere in the file, minus those with a countable row = heading-only finding.
+        # Every id mentioned anywhere in the file, minus those with a row HERE or a RESOLVED row THERE.
         mentioned = set(ID_ANYWHERE.findall(text))
-        heading_only = sorted(mentioned - ids_counted - {c[0] for c in uncounted_all})
+        # Two different things call an id's name: a ROW pointing at another lane's row (a dependency - breaks
+        # if the target row vanishes), and PROSE listing another lane's ids (a report about their file). Only
+        # the first is a pointer this ledger depends on; the second must not inflate this file's gap count, or
+        # simply *naming* another lane's broken rows reads as an unscored finding here.
+        ext_prefixes = tuple(sorted(external_prefixes()))
+        row_text = "\n".join(l for l in lines if ID_ROW.match(l))
+        pointed = {i for i in set(ID_ANYWHERE.findall(row_text)) if i.startswith(ext_prefixes)} - ids_counted
+        prose_ext = {i for i in mentioned if i.startswith(ext_prefixes)} - pointed
+        ext_resolved, ext_unresolved, ext_missing = resolve_external(pointed, ext_prefixes)
+        prose_resolved, prose_unresolved, _ = resolve_external(prose_ext, ext_prefixes)
+        all_ext = {i for i in mentioned if i.startswith(ext_prefixes)}
+        heading_only = sorted(mentioned - ids_counted - {c[0] for c in uncounted_all} - all_ext)
+        if pointed or prose_ext or ext_missing:
+            print(f"EXTERNAL_POINTERS={len(pointed)} POINTER_RESOLVED={len(ext_resolved)} "
+                  f"POINTER_UNRESOLVED={len(ext_unresolved)} " + " ".join(ext_unresolved))
+            print(f"EXTERNAL_PROSE_MENTIONS={len(prose_ext)} PROSE_RESOLVED={len(prose_resolved)} "
+                  f"PROSE_UNCOUNTABLE_THERE={len(prose_unresolved)} " + " ".join(prose_unresolved))
+            for t in ext_missing:
+                print(f"EXTERNAL_TARGET_MISSING={t}")
 
         tally = collections.Counter(c[1] for c in counted_all)
         empty = [s for s in sections if not s["counted"] and not s["uncounted"]]
@@ -101,7 +174,7 @@ def main():
 
         narrative = [s for s in empty if not set(ID_ANYWHERE.findall(body(s)))]
         unscored = [s for s in empty
-                    if set(ID_ANYWHERE.findall(body(s))) - ids_counted_all]
+                    if set(ID_ANYWHERE.findall(body(s))) - ids_counted_all - all_ext]
         print(f"NARRATIVE_HEADINGS={len(narrative)} " +
               ", ".join(f"L{s['line']}:{s['text'][:40]}" for s in narrative))
         print(f"HEADINGS_WITH_AN_ID_THAT_HAS_NO_ROW={len(unscored)} " +

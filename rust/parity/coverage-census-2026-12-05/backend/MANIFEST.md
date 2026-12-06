@@ -156,7 +156,16 @@ server, token or database, so a batch can wire it into a gate without a port.
   `(status, rows, codes, errors)` **per plane**, plus the `recordPermissions` root-surface rows. `--live` self-refuses while a canonical leg is running.
 - `../ledger-state-tally.py` — asserts the row grammar: strict state cells, no duplicate ids, every mentioned id has a row, and the
   narrative-vs-layout split of headings. Run it as `python3 rust/parity/coverage-census-2026-12-05/ledger-state-tally.py HEAD WORKTREE`
-  to see movement between the published file and the working one.
+  to see movement between the published file and the working one. It takes `LEDGER_PATH=<file>`, so the same instrument judges any lane's
+  source; a prefix whose rows live in another lane's file is resolved there instead of being counted as a gap here (`EXTERNAL_LEDGERS=FU=<path>,CC=<path>`
+  overrides the default map). A **row** pointing at another lane's id is a dependency and must find a *countable* row; **prose** naming those
+  ids is a report about their file and is counted separately, otherwise writing about another lane's broken cells reads as this ledger's own
+  gap. Measured on this tree: this file `EXTERNAL_POINTERS=18 POINTER_RESOLVED=16 POINTER_UNRESOLVED=2` (`FU-7`, `FU-9`) and
+  `EXTERNAL_PROSE_MENTIONS=5 PROSE_UNCOUNTABLE_THERE=5`; their file `EXTERNAL_POINTERS=17 POINTER_RESOLVED=17 POINTER_UNRESOLVED=0`,
+  `STATE_ROWS=21 {CLOSED: 8, CEILING: 1, OPEN: 12}`, `PROSE_PADDED_CELLS=7`, `IDS_WITHOUT_COUNTABLE_ROW=1` (`UI-1`, whose row lives in the
+  spliced `ui-parity-diff` block, not in either lane's source). **The pointer path is non-vacuous**: deleting exactly `| FU-15 |` and
+  `| FU-21 |` from a scratch copy of the front-ui source moved `POINTER_RESOLVED` 16 → 14 and `POINTER_UNRESOLVED` 2 → 4 naming both ids,
+  with every other line of the tally unchanged; the scratch copy was deleted after the reading.
 - `../parity_row_contract.py` — the exit rule the three emitters above import, so one leg means one thing. Measured on this tree:
 
   | leg | `--check` rc | bare rc | movement line |
