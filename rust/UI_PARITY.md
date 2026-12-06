@@ -13717,6 +13717,39 @@ reference core plane never served `recordPermissions` either (116 core query roo
 `recordPermissions`; the port's `/graphql` `__schema` now also answers 116). The plane move LANDED and
 matches the reference. The false claim sits in a pushed commit, so the retraction is a follow-up
 commit (`f440c63f`), not an edit.
+
+### CO-CC-30 | OPEN — ONE ordering mechanism behind 294 type/plane pairs; CC-2 and CC-19 are its instances
+
+The cross-cutting family contains a row that is not a list but a MECHANISM, and the ledger should say so
+plainly, because its scope decides the order of work.
+
+`CC-30` (OPEN) states: "One mechanism, and the scope is 294 type/plane pairs, not 10 names", anchored at
+`rust/crates/server/src/metadata/api/selection.rs:13494` - `let mut names: Vec<&'static str> =
+fields.to_vec();` inside `type_fields_answer`. The port emits a type's field list by iterating a SORTED
+container, so every `__type(name:...).fields` comes out ALPHABETICALLY, while the reference emits
+DECLARATION order. Every type whose declaration order differs from alphabetical therefore differs on the
+wire, and the differ scores that as a divergence.
+
+`CC-2` (`McpServerTool`, 4==4 fields, port alphabetical) and `CC-19` (`Webhook`, 10==10 fields, port
+`applicationId createdAt deletedAt description id operations role secret ...` alphabetical) are instances
+of it - both rows already say "systematic fix under CC-30". So the work is NOT two field lists: it is
+the order source, and it is worth 294 type/plane pairs against two.
+
+Accepted shapes: re-author the field arrays in declaration order, or stop emitting `fields.to_vec()` for
+a sorted container and emit the declared order. Rejected shape: hand-fixing `McpServerTool` and
+`Webhook` and leaving the other 292 pairs divergent - that closes two rows and leaves the count at 294.
+
+Proof: re-run the differ's type-field leg on the folded tree and report the new `PORT_ORDER_DIFF` count.
+The row closes when that count is zero on BOTH planes, not when two names look right.
+
+Two sibling rows are single decisions, not lists: `CC-31` (every UNION type reports zero members and
+two union names appear twice in `__schema{types}` - emit `possibleTypes` from `union_member_types()` and
+stop registering a parallel OBJECT entry; anchors `selection.rs:783` `PageLayoutWidgetPosition`, `:986`
+`WidgetConfiguration`) and `CC-28` (the six GraphQL spec meta OBJECT types appear in the port's
+aggregate `__schema.types` walk - register them so `__type(name:"__X")` resolves like the reference, or
+record the architectural decision that the port is aggregate-only; either way the row stops being
+unbounded). `CC-3` is the same shape: `mcpServers` with the AI feature OFF must answer FORBIDDEN, not
+an empty list (`selection.rs:4222`, service gate `:4810`).
 <!-- END GENERATED coordinator-rows -->
 
 
