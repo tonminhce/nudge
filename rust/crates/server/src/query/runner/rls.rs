@@ -2902,9 +2902,6 @@ mod tests {
             }
             other => panic!("expected a permission code error, got {other:?}"),
         };
-        assert!(
-            message.contains("Field metadata not found"),
-            "{message}"
-        );
+        assert!(message.contains("Field metadata not found"), "{message}");
     }
 }

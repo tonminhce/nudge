@@ -956,6 +956,102 @@ mod tests {
         assert!(unresolvable_stream.try_recv().is_err());
     }
 
+    /// `row_level_rule_filter` answers `None` for every predicate it cannot express, so the caller owns the
+    /// semantics: `None` must mean "this rule admits nothing", never "this rule restricts nothing". Three
+    /// unevaluable shapes plus one working control, because a test that only asserts silence also passes when
+    /// delivery breaks for the wrong reason.
+    #[test]
+    fn a_row_level_rule_that_cannot_be_evaluated_admits_no_record_event() {
+        let registry = crate::events::EventStreamRegistry::default();
+        let workspace_id = Uuid::new_v4();
+        let object_id = Uuid::new_v4();
+        let principal = auth(Uuid::new_v4());
+        let bare_rule = RowLevelRecordsPermissions {
+            rule_id: String::from("no-predicates"),
+            can_read_records: true,
+            ..Default::default()
+        };
+        let empty_value_rule = RowLevelRecordsPermissions {
+            rule_id: String::from("empty-value"),
+            can_read_records: true,
+            predicates: vec![json!({
+                "fieldMetadataId": JOB_TITLE_FIELD_ID.to_string(),
+                "operand": "IS",
+                "value": "",
+            })],
+            ..Default::default()
+        };
+        let relation_rule = RowLevelRecordsPermissions {
+            rule_id: String::from("relation-predicate"),
+            can_read_records: true,
+            predicates: vec![json!({
+                "fieldMetadataId": JOB_TITLE_FIELD_ID.to_string(),
+                "relationFieldMetadataId": Uuid::from_u128(98).to_string(),
+                "operand": "IS",
+                "value": "Engineer",
+            })],
+            ..Default::default()
+        };
+        let control_rule = RowLevelRecordsPermissions {
+            rule_id: String::from("engineers"),
+            can_read_records: true,
+            predicates: vec![json!({
+                "fieldMetadataId": JOB_TITLE_FIELD_ID.to_string(),
+                "operand": "IS",
+                "value": "Engineer",
+            })],
+            ..Default::default()
+        };
+
+        for (name, rule) in [
+            ("bare", bare_rule),
+            ("empty-value", empty_value_rule),
+            ("relation", relation_rule),
+            ("control", control_rule),
+        ] {
+            let mut permissions = RoleRecordsPermissions::default();
+            permissions.objects.insert(
+                object_id.to_string(),
+                ObjectRecordsPermissions {
+                    row_level_records_permissions: Some(vec![rule]),
+                    ..Default::default()
+                },
+            );
+            let mut stream = registry
+                .open(workspace_id, String::from(name), &principal)
+                .expect("stream");
+            assert!(registry.add_query(
+                workspace_id,
+                name,
+                &principal,
+                format!("{name}-query"),
+                signature(json!({})),
+                RecordEventMask::from_records_permissions(&permissions),
+            ));
+            registry.publish_record(
+                workspace_id,
+                object_id,
+                "created",
+                "person",
+                "person-1",
+                json!({
+                    "after": {"id": "person-1", "jobTitle": "Engineer"},
+                    "updatedFields": ["jobTitle"],
+                    "diff": {"jobTitle": {"before": null, "after": "Engineer"}},
+                }),
+                &TestSchema,
+                None,
+            );
+            if name == "control" {
+                assert_eq!(
+                    delivered_event(&mut stream, "control-query")["recordId"],
+                    "person-1"
+                );
+            }
+            assert!(stream.try_recv().is_err(), "{name} received an event");
+        }
+    }
+
     #[test]
     fn access_group_and_overlay_criteria_receive_no_event_without_a_snapshot_source() {
         let registry = crate::events::EventStreamRegistry::default();

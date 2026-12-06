@@ -717,3 +717,59 @@ Armed as `rust/parity/permissions/2026-12-06/dt-pr88-live-when-clear.sh` (port 3
 state on today's code is not yet re-measured - this lane's last live reading remains
 `setup_landed=True … rule_sql=1 pred_sql=1 verdicts=deny:PASS control:PASS narrow:PASS restore:PASS` with
 `served=0 of live=3` on the no-match leg.
+
+## 15:05Z → 21:52Z local - the window cleared, and PR-88 reads CLOSED on the merged build
+
+The waiter fired at `14:46:21 CLEAR polls=9` and the pass ran clean (`pr88-live-merged.log`):
+`PR_TALLY rows=120 CLOSED=112 OPEN=5 OPEN-PLANE=0 CEILING=2`, `GRAMMAR_RC=0` with `bad_state=0 bad_cells=0 dups=0`,
+`swept_persons=0 swept_perm=0 swept_rules=0` (the leg left the fixture as it found it). The decisive stamps are
+`perm_write=http=200 rows=1 rule_write=http=200 rules=1 setup_landed=True rule_sql=1 pred_sql=1` - the writes landed,
+which BM042's run could not say - and then `control=0`: a rule pointed at a value no row carries serves nothing.
+`verdicts=deny:PASS control:PASS narrow:PASS restore:PASS`, `denied=403(PERMISSION_DENIED)`. PR-86, PR-87, PR-88,
+PR-90 and PR-122 all read CLOSED from this one pass, so the batch's
+`PR_REGRESSION PR-88: ledger CLOSED -> measured OPEN` is retired as an instrument defect, not a product regression.
+
+### The snapshot-path pin the coordinator's third message asked for
+
+Their citations were accurate - `row_level_rule_filter` (`rls.rs:903`), `row_level_group_filter` (`:938`),
+`row_level_predicate_filter` (`:989`) really do return `None` for what cannot be expressed - but `None` is a caller
+contract, not a filter: the family has exactly one caller, `events/record.rs:310`, which composes it with
+`.is_some_and(...)`, so an unevaluable rule admits nothing, and the `?` at `:915`/`:928` means a partial (weakened)
+filter is never returned. `record_read_access` denies on its own at `:344-346` and `:355-357`.
+
+So the change is a pin, not a rewrite: `events::record::tests::a_row_level_rule_that_cannot_be_evaluated_admits_no_record_event`
+(three unevaluable shapes + an `IS "Engineer"` control). Green as written (`rls-snapshot-pin.log`,
+`test result: ok. 1 passed; 0 failed`), and it bites when given the semantics the coordinator read:
+rewriting `0 => None` → `0 => Some(json!({}))` makes `snapshot.rs:156` treat the empty filter as "matches every live
+row", `FLIP_RC=101`, one FAILED leg, panic at `events/record.rs:1048` reading `bare received an event`, restore green
+(`RESTORE_RC=0`, rls.rs clean in `git status`). `rls-snapshot-flip.log`.
+
+One trap worth recording: the anchor `match filters.len() { 0 => None, 1 => filters.pop(),` appears TWICE on this tip,
+so the first flip attempt measured `FLIP_ANCHOR_HITS=2` and refused (`exit 9`) instead of editing both functions.
+
+### The leg can now ask in every run
+
+`live_legs()` no longer trusts the token it is handed: `_ensure_live_token()` probes it with a countable `__schema`
+request, mints its own through `rust/tools/mint-port-token.py` when the probe names nothing, re-probes, and prints
+`PR_LIVE_TOKEN initial=… minted=… reused=… reask=… why=<precondition>` on every run. The batch's existing marker grep
+(`measure-batch-ledger.sh:175`) already collects that prefix, so no tool edit is needed. Branch proof in
+`leg-token-proof.log`: alive token reuses (`reused=299/162`), a bad-signature token re-mints and re-asks
+(`initial=dead minted=yes reask=299/162`), a missing file mints, and the two cannot-ask branches name the reason
+(`workspace id not found`, `Connection refused`) while returning the caller's own path so the rows fall to CEILING.
+The port token is NOT `mint-reference-token.py`'s job - that tool signs into the reference; the port's own resolves the
+workspace id from the parity database.
+
+### A fmt hazard the pushed pin carried
+
+`cargo fmt -p nudge-server -- --check` on this tip came back `FMT_RC=1` for the `99be5fb2` pin: rustfmt collapses the
+`assert!(message.contains("Field metadata not found"), "{message}")` I wrote across four lines. A gate runs
+`cargo fmt --all --check` as its first leg, so that commit would have died before any test ran. Fixed in this commit;
+the same check now reads `CHECK_RC=0`, and only `events/record.rs` + `rls.rs` moved.
+
+### Still the coordinator's call (one line, in their file)
+
+`measure-batch-ledger.sh:89` sets a single `ROW_DIR=rust/parity/coverage-census-2026-12-05` and every family resolves
+under it, including `:172` and the `"PR:permissions:emit-permission-rows.py"` spec at `:193`. Since `9ce8a789` moved
+the PR rows into this lane's region, the census copy is an emitter with no region to write - so a batch keeps running
+the copy without `setup_landed` and without the token probe. Either point the PR spec at `rust/parity/permissions/`, or
+tell me to port the three edits into the census copy and I will.
