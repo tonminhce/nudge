@@ -1,0 +1,184 @@
+{
+  "enumTriggerTypes": [],
+  "hostHeader": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost",
+  "settingsTypes": [],
+  "shapes": {
+    "GettingStartedWorkflowPreviewTrigger": {
+      "enumValues": [],
+      "fields": [
+        [
+          "type",
+          "String!"
+        ],
+        [
+          "databaseEventAction",
+          "String"
+        ],
+        [
+          "title",
+          "String!"
+        ]
+      ],
+      "inputFields": [],
+      "kind": "OBJECT"
+    },
+    "TriggerAddPeopleToMessageListJobInput": {
+      "enumValues": [],
+      "fields": [],
+      "inputFields": [
+        [
+          "messageListId",
+          "UUID!"
+        ],
+        [
+          "personFilter",
+          "JSON!"
+        ]
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "TriggerAddPeopleToMessageListJobResult": {
+      "enumValues": [],
+      "fields": [
+        [
+          "jobId",
+          "String!"
+        ]
+      ],
+      "inputFields": [],
+      "kind": "OBJECT"
+    },
+    "TriggerInstallApplicationInput": {
+      "enumValues": [],
+      "fields": [],
+      "inputFields": [
+        [
+          "universalIdentifier",
+          "String!"
+        ]
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "TriggerInstallApplicationJobInput": {
+      "enumValues": [],
+      "fields": [],
+      "inputFields": [
+        [
+          "universalIdentifier",
+          "String!"
+        ]
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "TriggerInstallApplicationJobResult": {
+      "enumValues": [],
+      "fields": [
+        [
+          "jobId",
+          "String!"
+        ]
+      ],
+      "inputFields": [],
+      "kind": "OBJECT"
+    },
+    "TriggerInstallApplicationResult": {
+      "enumValues": [],
+      "fields": [
+        [
+          "jobId",
+          "String!"
+        ]
+      ],
+      "inputFields": [],
+      "kind": "OBJECT"
+    },
+    "TriggerUninstallApplicationInput": {
+      "enumValues": [],
+      "fields": [],
+      "inputFields": [
+        [
+          "universalIdentifier",
+          "String!"
+        ]
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "TriggerUninstallApplicationJobInput": {
+      "enumValues": [],
+      "fields": [],
+      "inputFields": [
+        [
+          "universalIdentifier",
+          "String!"
+        ]
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "TriggerUninstallApplicationJobResult": {
+      "enumValues": [],
+      "fields": [
+        [
+          "jobId",
+          "String!"
+        ]
+      ],
+      "inputFields": [],
+      "kind": "OBJECT"
+    },
+    "TriggerUninstallApplicationResult": {
+      "enumValues": [],
+      "fields": [
+        [
+          "jobId",
+          "String!"
+        ]
+      ],
+      "inputFields": [],
+      "kind": "OBJECT"
+    },
+    "TriggerUpgradeApplicationInput": {
+      "enumValues": [],
+      "fields": [],
+      "inputFields": [
+        [
+          "universalIdentifier",
+          "String!"
+        ],
+        [
+          "targetVersion",
+          "String!"
+        ]
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "TriggerUpgradeApplicationResult": {
+      "enumValues": [],
+      "fields": [
+        [
+          "jobId",
+          "String!"
+        ]
+      ],
+      "inputFields": [],
+      "kind": "OBJECT"
+    }
+  },
+  "tokenProbed": true,
+  "triggerTypes": [
+    "GettingStartedWorkflowPreviewTrigger",
+    "TriggerAddPeopleToMessageListJobInput",
+    "TriggerAddPeopleToMessageListJobResult",
+    "TriggerInstallApplicationInput",
+    "TriggerInstallApplicationJobInput",
+    "TriggerInstallApplicationJobResult",
+    "TriggerInstallApplicationResult",
+    "TriggerUninstallApplicationInput",
+    "TriggerUninstallApplicationJobInput",
+    "TriggerUninstallApplicationJobResult",
+    "TriggerUninstallApplicationResult",
+    "TriggerUpgradeApplicationInput",
+    "TriggerUpgradeApplicationResult"
+  ],
+  "typeCount": 730,
+  "url": "http://127.0.0.1:3001/metadata"
+}
