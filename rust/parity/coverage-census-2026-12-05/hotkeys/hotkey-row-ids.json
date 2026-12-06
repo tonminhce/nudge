@@ -1,4 +1,13 @@
 {
+  "#aria-advertises-unbound": 34,
+  "#dialog-glyph-never-registered": 32,
+  "#dialog-label-text-untracked": 40,
+  "#help-open-alternate": 35,
+  "#leg-unreadable": 39,
+  "#modal-vs-dialog-shape": 33,
+  "#parser-blind-to-raw-listener": 37,
+  "#reference-artifact-age": 38,
+  "#shell-combo-never-shown": 36,
   "/": 2,
   "@": 3,
   "arrowdown": 4,

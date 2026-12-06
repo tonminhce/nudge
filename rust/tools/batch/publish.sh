@@ -40,16 +40,22 @@ grep -E '^(BUILD_RC|BIN_FRESH|SEED_RC|MEASURE_RC|ENV_APP_SECRET)=' "$MEASURE_LOG
 grep -q '^MEASURE_RC=0' "$MEASURE_LOG" || { echo "ABORT: MEASURE_RC is not 0 — keeping the logs, publishing nothing"; exit 1; }
 grep -q '^BIN_FRESH=1' "$MEASURE_LOG" || { echo "ABORT: BIN_FRESH is not 1 — a stale binary is not a code verdict"; exit 1; }
 
-# The four row-family legs (KS hotkeys, MO motion, PR row-level permissions, FO metadata field ORDER) are
-# measured from tracked source
-# and tracked captures, so they cost no build time and their verdict is not an environment reading: a leg whose
-# rc is 1 names a row the published ledger scores CLOSED that the code now measures OPEN. That is a code verdict
-# and it blocks the publish. An rc-2 leg (the ledger was unreadable) is an environment event: it warns, it does
-# not starve the batch. A refused region write (no single marker pair, or the emitter printed no rows) is a
+# The row-family legs are measured from tracked source and tracked captures, so they cost no build time and
+# their verdict is not an environment reading: a leg whose rc is 1 names a row the published ledger scores
+# CLOSED that the code now measures OPEN. That is a code verdict and it blocks the publish. An rc-2 leg (the
+# ledger was unreadable) is an environment event: it warns, it does not starve the batch.
+# Ten families are wired as of this batch: KS hotkeys, MO motion, PR row-level permissions, FO /metadata field
+# ORDER, UI DOM/geometry, DB the backend plane, WF the workflow engine, AI the MCP/AI surface, AB the
+# app-behavior pages, and CC the census findings' own citations (verify-only: it writes no region, see
+# CC_BLOCK_VERIFY_ONLY). The list lives here once so a new family cannot be added to
+# measure-batch-ledger.sh's loop and quietly dropped from the publish checks.
+FAMS="KS MO PR FO UI DB WF AI AB CC"
+FAMS_ALT=$(printf '%s' "$FAMS" | tr ' ' '|')
+# A refused region write (no single marker pair, or the emitter printed no rows) is a
 # ledger-grammar defect in this batch's own tooling, so it also warns rather than aborting - the published rows
 # simply stay as they were, which is stale but not wrong.
 echo "== row-family legs =="
-grep -E '^(KS|MO|PR|FO)_(LEG_RC|LEG_ABSENT|MOVEMENT|VERDICT|REGRESSION|CEILINGED|RLS|FIELD|ROW_NO_LONGER_EMITTED|BLOCK_)' "$MEASURE_LOG" || echo "ROW_FAMILY_STAMPS=0 - the instrument did not run the legs, so this batch has no UI/engine reading"
+grep -E "^($FAMS_ALT)_(LEG_RC|LEG_ABSENT|MOVEMENT|VERDICT|REGRESSION|CEILINGED|RLS|FIELD|ROW_NO_LONGER_EMITTED|BLOCK_|DEAD_PROOF)" "$MEASURE_LOG" || echo "ROW_FAMILY_STAMPS=0 - the instrument did not run the legs, so this batch has no UI/engine reading"
 rf_line=$(grep -m1 '^ROW_FAMILY_LEGS=' "$MEASURE_LOG" || true)
 rf_reg=$(printf '%s' "$rf_line" | sed -nE 's/.*ROW_FAMILY_REGRESSION=([0-9]+).*/\1/p')
 rf_unj=$(printf '%s' "$rf_line" | sed -nE 's/.*ROW_FAMILY_UNJUDGED=([0-9]+).*/\1/p')
@@ -61,12 +67,12 @@ fi
 # The legs run before the build and need no binary, port or database, so a measure that produced no
 # `<FAM>_LEG_RC` at all did not run them - the wiring was removed, not skipped. Absence is the only reading
 # that the ledger's tier umbrella rows (KS-1, MO-1, PR-1, FO-1) depend on, so it has to be decisive here.
-for fam in KS MO PR FO; do
+for fam in $FAMS; do
   grep -q "^${fam}_LEG_RC=" "$MEASURE_LOG" || { echo "ABORT: ${fam}_LEG_RC is absent - the row-family wiring is gone from measure-batch-ledger.sh, so the family's tier row is unmeasured. Publishing nothing."; exit 1; }
 done
-grep -E '^(KS|MO|PR|FO)_BLOCK_(UNMARKED|EMPTY|LEDGER_MISSING)=1' "$MEASURE_LOG" && \
+grep -E "^($FAMS_ALT)_BLOCK_(UNMARKED|EMPTY|LEDGER_MISSING)=1" "$MEASURE_LOG" && \
   echo "WARN: a row-family region was not written (marker pair or empty emitter output) - the published rows for that family are a paste, not a measurement"
-rf_unwritten=$(grep -cE '^(KS|MO|PR|FO)_BLOCK_(UNMARKED|EMPTY|LEDGER_MISSING)=1' "$MEASURE_LOG")
+rf_unwritten=$(grep -cE "^($FAMS_ALT)_BLOCK_(UNMARKED|EMPTY|LEDGER_MISSING)=1" "$MEASURE_LOG")
 # The grammar leg is split by owner. Offenders in the ROW LEDGER are this batch's own defect: a row inside a
 # machine-written region whose state cell is prose is counted as neither open nor closed, so the published tally
 # under-reports while the row still prints - decisive here. Offenders in `rust/UI_PARITY.md` belong to other
@@ -98,7 +104,14 @@ fi
 # absent). Not a code verdict - but a batch where the number is large published a ledger that quietly lost readings.
 # Measured before the deferral existed: an offline-only PR pass rewrote 22 live-resolved CLOSED rows to CEILING with
 # every pre-existing movement term still reading 0, because the row COUNT never changed.
-rf_ceilinged=$(grep -hE '^(KS|MO|PR|FO)_MOVEMENT ' "$MEASURE_LOG" | sed -nE 's/.*closed_to_ceiling=([0-9]+).*/\1/p' | awk '{s += $1} END {print s + 0}')
+# LAST line per family, not every line: PR prints two MOVEMENT lines (the offline judgement, then the in-window
+# live pass), and summing both reads `closed_to_ceiling=31` on a batch where the port answered all 31 CLOSED.
+# Measured on /tmp/fo/w19.log: sum=31, last-per-family=0.
+rf_ceilinged=0
+for fam in $FAMS; do
+  v=$(grep -hE "^${fam}_MOVEMENT " "$MEASURE_LOG" | tail -1 | sed -nE 's/.*closed_to_ceiling=([0-9]+).*/\1/p')
+  rf_ceilinged=$((rf_ceilinged + ${v:-0}))
+done
 # The PR root surface is only resolvable inside the seeded window, so a measure whose live pass never ran leaves the
 # region at its last reading - stale-but-honest, and it has to be named rather than looked like a clean leg.
 # Keyed on PR_LIVE_LEG_RC rather than on ROW_FAMILY_LIVE_REGRESSION: the no-port early exit also prints

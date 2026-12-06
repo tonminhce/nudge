@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-06T04:14:23Z",
+  "capturedAt": "2026-12-06T04:35:56Z",
   "plane": "/metadata",
   "why": "PR-90's reference half, the two port-side schema gaps found in the same window, and the two-sided `objectRecordCounts` evidence behind PR-96.",
   "writeSafety": "queries only; the one mutation leg carries all-zero UUIDs and an empty rules array, so it cannot resolve a target, and the record census is printed before and after on both sides through three independent views (the counts root, the objects root, and the core plane's per-object totalCount) so a side whose counts root always answers `[]` cannot produce a tautological noWrite",
@@ -43,6 +43,10 @@
         },
         "enumsTotal": 112,
         "enumsWithMembers": 112,
+        "objectsTotal": 378,
+        "objectsWithFields": 378,
+        "namedFields": 2719,
+        "fieldsWithNullType": 0,
         "enumNames": [
           "AgentChatChannelAssignmentFilter",
           "AgentChatChannelThreadFilter",
@@ -865,6 +869,26 @@
               "leaf": "String"
             }
           ]
+        },
+        "ObjectRecordCount": {
+          "resolved": true,
+          "kind": "OBJECT",
+          "fields": [
+            {
+              "name": "objectNamePlural",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "totalCount",
+              "chain": "NON_NULL:None->SCALAR:Int",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Int"
+            }
+          ]
         }
       },
       "ofTypeDepth5": {
@@ -995,14 +1019,17 @@
       "tokenLen": 590,
       "alive": true,
       "mutationFieldCount": 299,
-      "censusBefore": "counts=0/0 objects=38 core=companies:0,people:1",
+      "censusBefore": "counts=38/2 objects=38 core=companies:0,people:1",
       "censusViewsBefore": {
         "countsRoot": {
           "served": true,
-          "rows": 0,
-          "records": 0,
-          "zeroRows": 0,
-          "perObject": {}
+          "rows": 38,
+          "records": 2,
+          "zeroRows": 36,
+          "perObject": {
+            "people": 1,
+            "workspaceMembers": 1
+          }
         },
         "objectsRoot": {
           "served": true,
@@ -1012,8 +1039,8 @@
           "people": 1,
           "companies": 0
         },
-        "countsMatchesObjects": false,
-        "line": "counts=0/0 objects=38 core=companies:0,people:1"
+        "countsMatchesObjects": true,
+        "line": "counts=38/2 objects=38 core=companies:0,people:1"
       },
       "typeCount": 620,
       "schemaWalkControl": {
@@ -1025,6 +1052,10 @@
         },
         "enumsTotal": 110,
         "enumsWithMembers": 0,
+        "objectsTotal": 272,
+        "objectsWithFields": 0,
+        "namedFields": 0,
+        "fieldsWithNullType": 0,
         "enumNames": [
           "AgentChatChannelAssignmentFilter",
           "AgentChatChannelThreadFilter",
@@ -1719,6 +1750,26 @@
               "leaf": "String"
             }
           ]
+        },
+        "ObjectRecordCount": {
+          "resolved": true,
+          "kind": "OBJECT",
+          "fields": [
+            {
+              "name": "objectNamePlural",
+              "chain": "",
+              "typeNull": true,
+              "leafKind": null,
+              "leaf": null
+            },
+            {
+              "name": "totalCount",
+              "chain": "",
+              "typeNull": true,
+              "leafKind": null,
+              "leaf": null
+            }
+          ]
         }
       },
       "ofTypeDepth5": {
@@ -1820,14 +1871,17 @@
           "dataKeys": []
         }
       },
-      "censusAfter": "counts=0/0 objects=38 core=companies:0,people:1",
+      "censusAfter": "counts=38/2 objects=38 core=companies:0,people:1",
       "censusViewsAfter": {
         "countsRoot": {
           "served": true,
-          "rows": 0,
-          "records": 0,
-          "zeroRows": 0,
-          "perObject": {}
+          "rows": 38,
+          "records": 2,
+          "zeroRows": 36,
+          "perObject": {
+            "people": 1,
+            "workspaceMembers": 1
+          }
         },
         "objectsRoot": {
           "served": true,
@@ -1837,10 +1891,10 @@
           "people": 1,
           "companies": 0
         },
-        "countsMatchesObjects": false,
-        "line": "counts=0/0 objects=38 core=companies:0,people:1"
+        "countsMatchesObjects": true,
+        "line": "counts=38/2 objects=38 core=companies:0,people:1"
       },
-      "countsRootEmptied": true,
+      "countsRootEmptied": false,
       "noWrite": true
     }
   },
@@ -1853,8 +1907,9 @@
       "entryPerDeclaredObject": true
     },
     "port": {
-      "countsRows": 0,
+      "countsRows": 38,
       "objectsRows": 38,
+      "entryPerDeclaredObject": true,
       "corePlaneRecords": {
         "people": 1,
         "companies": 0
@@ -1862,10 +1917,9 @@
       "workspaceHasRecords": true
     },
     "portStubDefault": {
-      "registration": "rust/crates/server/src/metadata/api/service.rs:13977",
-      "value": "rust/crates/server/src/metadata/api/service.rs:15218",
-      "validation": "rust/crates/server/src/metadata/api.rs:951",
-      "why": "`objectRecordCounts` is registered as a StubRoot with return_type `[ObjectRecordCount!]!`; `stub_root_value` returns `json!([])` for every list-typed stub root; and api.rs:951 accepts the name as a root, so the response is a clean empty list rather than an error."
+      "registration": "rust/crates/server/src/metadata/api/handlers.rs:144",
+      "value": "rust/crates/server/src/metadata/api/handlers.rs:144",
+      "why": "the root has a real arm (`list_object_record_counts`), so it is no longer served by `stub_root_value`; the entries are one per declared object and the count is the whole table, soft-deleted rows included, which is what the reference reports"
     },
     "referenceCountsExceedVisibleRows": {
       "companies": {
@@ -1873,6 +1927,36 @@
         "corePlane": 2
       }
     },
-    "verdict": "open"
+    "verdict": "closed"
+  },
+  "typeIntrospection": {
+    "walk": {
+      "reference": {
+        "objectsTotal": 378,
+        "objectsWithFields": 378,
+        "namedFields": 2719,
+        "fieldsWithNullType": 0
+      },
+      "port": {
+        "objectsTotal": 272,
+        "objectsWithFields": 0,
+        "namedFields": 0,
+        "fieldsWithNullType": 0
+      },
+      "verdict": "open",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13392"
+    },
+    "typeResolve": {
+      "reference": {
+        "resolved": true,
+        "shape": "objectNamePlural:NON_NULL:None->SCALAR:String totalCount:NON_NULL:None->SCALAR:Int"
+      },
+      "port": {
+        "resolved": true,
+        "shape": "objectNamePlural:null totalCount:null"
+      },
+      "verdict": "open",
+      "anchor": "rust/crates/server/src/metadata/api/handlers.rs:144"
+    }
   }
 }

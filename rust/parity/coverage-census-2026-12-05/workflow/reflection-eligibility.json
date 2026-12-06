@@ -1,0 +1,1919 @@
+{
+ "at": "2026-12-06T04:52:39Z",
+ "coreSidesEmpty": [],
+ "degradedSides": [],
+ "note": "walk = `__schema { types { kind name enumValues { name } } }` (the projection the batch measure sends); named = literal-name `__type(name:)`, the projection the differ sends per enum",
+ "sides": {
+  "port": {
+   "http": 200,
+   "named": {
+    "PermissionFlagType": {
+     "http": 200,
+     "kind": "ENUM",
+     "labels": [
+      "AI",
+      "AI_SETTINGS",
+      "API_KEYS_AND_WEBHOOKS",
+      "APPLICATIONS",
+      "BILLING",
+      "CODE_INTERPRETER_TOOL",
+      "CONNECTED_ACCOUNTS",
+      "CREATE_CALENDAR_EVENT_TOOL",
+      "DATA_MODEL",
+      "DOWNLOAD_FILE",
+      "EXPORT_CSV",
+      "HTTP_REQUEST_TOOL",
+      "IMPERSONATE",
+      "IMPORT_CSV",
+      "LAYOUTS",
+      "MARKETPLACE_APPS",
+      "PROFILE_INFORMATION",
+      "READ_PRIVATE_CHANNELS",
+      "ROLES",
+      "SECURITY",
+      "SEND_EMAIL_TOOL",
+      "SSO_BYPASS",
+      "UPLOAD_FILE",
+      "VIEWS",
+      "WORKFLOWS",
+      "WORKSPACE",
+      "WORKSPACE_MEMBERS"
+     ],
+     "name": "PermissionFlagType",
+     "present": true,
+     "source": "per-type",
+     "tried": [
+      "PermissionFlagType"
+     ]
+    },
+    "RowLevelPermissionPredicateGroupLogicalOperator": {
+     "http": 200,
+     "kind": "ENUM",
+     "labels": [
+      "AND",
+      "OR"
+     ],
+     "name": "RowLevelPermissionPredicateGroupLogicalOperator",
+     "present": true,
+     "source": "per-type",
+     "tried": [
+      "RowLevelPermissionPredicateGroupLogicalOperator"
+     ]
+    },
+    "RowLevelPermissionPredicateOperand": {
+     "http": 200,
+     "kind": "ENUM",
+     "labels": [
+      "CONTAINS",
+      "DOES_NOT_CONTAIN",
+      "GREATER_THAN_OR_EQUAL",
+      "IS",
+      "IS_AFTER",
+      "IS_BEFORE",
+      "IS_EMPTY",
+      "IS_IN_FUTURE",
+      "IS_IN_PAST",
+      "IS_NOT",
+      "IS_NOT_EMPTY",
+      "IS_NOT_NULL",
+      "IS_RELATIVE",
+      "IS_TODAY",
+      "LESS_THAN_OR_EQUAL",
+      "VECTOR_SEARCH"
+     ],
+     "name": "RowLevelPermissionPredicateOperand",
+     "present": true,
+     "source": "per-type",
+     "tried": [
+      "RowLevelPermissionPredicateOperand"
+     ]
+    },
+    "WorkflowActionType": {
+     "http": 200,
+     "kind": "ENUM",
+     "labels": [
+      "AI_AGENT",
+      "CLASSIFY",
+      "CODE",
+      "CREATE_CALENDAR_EVENT",
+      "CREATE_RECORD",
+      "DELAY",
+      "DELETE_RECORD",
+      "DRAFT_EMAIL",
+      "EMPTY",
+      "FILTER",
+      "FIND_RECORDS",
+      "FORM",
+      "HTTP_REQUEST",
+      "IF_ELSE",
+      "ITERATOR",
+      "LOGIC_FUNCTION",
+      "MCP_TOOL",
+      "PICK_RECORD",
+      "SEND_CHAT_MESSAGE",
+      "SEND_EMAIL",
+      "UPDATE_RECORD",
+      "UPSERT_RECORD",
+      "WAIT_FOR_EVENT"
+     ],
+     "name": "WorkflowActionType",
+     "present": true,
+     "source": "per-type",
+     "tried": [
+      "WorkflowActionType"
+     ]
+    },
+    "WorkflowRunStatus": {
+     "labels": [],
+     "present": false,
+     "source": "answered null __type",
+     "tried": [
+      "WorkflowRunStatus",
+      "WorkflowRunStatusEnum"
+     ]
+    },
+    "WorkflowStepStatus": {
+     "labels": [],
+     "present": false,
+     "source": "answered null __type",
+     "tried": [
+      "WorkflowStepStatus",
+      "WorkflowStepStatusEnum"
+     ]
+    }
+   },
+   "plane": "/metadata",
+   "variableForm": {
+    "answered": true,
+    "codes": [],
+    "http": 200
+   },
+   "walkEnumLabels": {
+    "AgentChatChannelAssignmentFilter": [],
+    "AgentChatChannelThreadFilter": [],
+    "AgentChatChannelThreadStatus": [],
+    "AgentChatInboxAction": [],
+    "AgentTurnStatus": [],
+    "AggregateOperations": [],
+    "AiChatAssistantMode": [],
+    "AiModelTier": [],
+    "AllMetadataName": [],
+    "AnalyticsType": [],
+    "AppKeyValueScope": [],
+    "ApplicationExportCoverageStatus": [],
+    "ApplicationHealthStatus": [],
+    "ApplicationRegistrationSourceType": [],
+    "ApplicationVariableScope": [],
+    "AxisNameDisplay": [],
+    "BarChartGroupMode": [],
+    "BarChartLayout": [],
+    "BillingEntitlementKey": [],
+    "BillingPlanKey": [],
+    "BillingProductKey": [],
+    "BillingSubscriptionCollectionMethod": [],
+    "CalendarChannelContactAutoCreationPolicy": [],
+    "CalendarChannelSyncStage": [],
+    "CalendarChannelSyncStatus": [],
+    "CalendarChannelVisibility": [],
+    "CaptchaDriverType": [],
+    "ChartNumberFormat": [],
+    "CommandMenuItemAvailabilityType": [],
+    "ConnectedAccountScope": [],
+    "ConnectionProviderScope": [],
+    "DatabaseEventAction": [],
+    "EmailConnectionSecurity": [],
+    "EmailingDomainStatus": [],
+    "EmailingDomainTenantStatus": [],
+    "EngineComponentKey": [],
+    "EventLogFilterOperand": [],
+    "EventLogTable": [],
+    "FeatureFlagKey": [],
+    "FieldDisplayMode": [],
+    "FieldMetadataType": [],
+    "FileFolder": [],
+    "GettingStartedStepActionKey": [],
+    "GettingStartedStepKind": [],
+    "GraphOrderBy": [],
+    "IdentityProviderType": [],
+    "IndexType": [],
+    "JobState": [],
+    "LogicFunctionExecutionMode": [],
+    "LogicFunctionExecutionStatus": [],
+    "MessageChannelContactAutoCreationPolicy": [],
+    "MessageChannelPendingGroupEmailsAction": [],
+    "MessageChannelSyncStage": [],
+    "MessageChannelSyncStatus": [],
+    "MessageChannelType": [],
+    "MessageChannelVisibility": [],
+    "MessageFolderImportPolicy": [],
+    "MessageFolderPendingSyncAction": [],
+    "MessageParticipantRole": [],
+    "MessageSuppressionReason": [],
+    "MessageSuppressionSource": [],
+    "MetadataEventAction": [],
+    "MetadataTranslationProvenance": [],
+    "ModelFamily": [],
+    "NavigationMenuItemType": [],
+    "ObjectOpenRecordIn": [],
+    "ObjectRecordGroupByDateGranularity": [],
+    "OnboardingStatus": [],
+    "OpenRecordIn": [],
+    "PageLayoutTabLayoutMode": [],
+    "PageLayoutType": [],
+    "PageLayoutWidgetVerticalListHeightBehavior": [],
+    "PermissionFlagType": [],
+    "RecordShareAccessLevel": [],
+    "RecordSharePrincipalType": [],
+    "RecordShareRowCause": [],
+    "RelationType": [],
+    "RowLevelPermissionPredicateGroupLogicalOperator": [],
+    "RowLevelPermissionPredicateOperand": [],
+    "RunAgentMessageRole": [],
+    "SSOIdentityProviderStatus": [],
+    "SettingsMenuItemScope": [],
+    "SubscriptionInterval": [],
+    "SubscriptionStatus": [],
+    "SupportDriver": [],
+    "UnsubscribeHostnameStatus": [],
+    "UnsubscribeTopicVisibility": [],
+    "UsageOperationType": [],
+    "UsageResourceType": [],
+    "UsageUnit": [],
+    "UserCreditsFallback": [],
+    "ViewCalendarLayout": [],
+    "ViewFilterGroupLogicalOperator": [],
+    "ViewFilterOperand": [],
+    "ViewKey": [],
+    "ViewOpenRecordIn": [],
+    "ViewSortDirection": [],
+    "ViewType": [],
+    "ViewVisibility": [],
+    "WidgetConfigurationType": [],
+    "WidgetType": [],
+    "WorkflowActionType": [],
+    "WorkspaceActivationStatus": [],
+    "WorkspaceCompanyEnrichmentOutcome": [],
+    "WorkspaceDiscoverability": [],
+    "WorkspaceMemberDateFormatEnum": [],
+    "WorkspaceMemberNumberFormatEnum": [],
+    "WorkspaceMemberTimeFormatEnum": [],
+    "WorkspacePersonEnrichmentOutcome": [],
+    "WorkspaceSetupChatOutcome": []
+   },
+   "walkEnums": 110,
+   "walkEnumsWithLabels": 0,
+   "walkLabels": 0,
+   "walkTypes": 620
+  },
+  "port-core": {
+   "http": 200,
+   "named": {
+    "PermissionFlagType": {
+     "labels": [],
+     "present": false,
+     "source": "answered null __type",
+     "tried": [
+      "PermissionFlagType",
+      "PermissionFlagTypeEnum"
+     ]
+    },
+    "RowLevelPermissionPredicateGroupLogicalOperator": {
+     "labels": [],
+     "present": false,
+     "source": "answered null __type",
+     "tried": [
+      "RowLevelPermissionPredicateGroupLogicalOperator",
+      "RowLevelPermissionPredicateGroupLogicalOperatorEnum"
+     ]
+    },
+    "RowLevelPermissionPredicateOperand": {
+     "labels": [],
+     "present": false,
+     "source": "answered null __type",
+     "tried": [
+      "RowLevelPermissionPredicateOperand",
+      "RowLevelPermissionPredicateOperandEnum"
+     ]
+    },
+    "WorkflowActionType": {
+     "labels": [],
+     "present": false,
+     "source": "answered null __type",
+     "tried": [
+      "WorkflowActionType",
+      "WorkflowActionTypeEnum"
+     ]
+    },
+    "WorkflowRunStatus": {
+     "http": 200,
+     "kind": "ENUM",
+     "labels": [
+      "COMPLETED",
+      "ENQUEUED",
+      "FAILED",
+      "NOT_STARTED",
+      "RUNNING",
+      "STOPPED",
+      "STOPPING"
+     ],
+     "name": "WorkflowRunStatusEnum",
+     "present": true,
+     "source": "per-type",
+     "tried": [
+      "WorkflowRunStatus",
+      "WorkflowRunStatusEnum"
+     ]
+    },
+    "WorkflowStepStatus": {
+     "labels": [],
+     "present": false,
+     "source": "answered null __type",
+     "tried": [
+      "WorkflowStepStatus",
+      "WorkflowStepStatusEnum"
+     ]
+    }
+   },
+   "plane": "/graphql",
+   "variableForm": {
+    "answered": false,
+    "codes": [],
+    "http": 200
+   },
+   "walkEnumLabels": {
+    "ActorSourceEnum": [
+     "AGENT",
+     "API",
+     "APPLICATION",
+     "CALENDAR",
+     "EMAIL",
+     "IMPORT",
+     "MANUAL",
+     "SYSTEM",
+     "WEBHOOK",
+     "WORKFLOW"
+    ],
+    "AgentChatThreadConversationTypeEnum": [
+     "DIRECT_MESSAGE",
+     "STANDARD"
+    ],
+    "AttachmentFileCategoryEnum": [
+     "ARCHIVE",
+     "AUDIO",
+     "IMAGE",
+     "OTHER",
+     "PRESENTATION",
+     "SPREADSHEET",
+     "TEXT_DOCUMENT",
+     "VIDEO"
+    ],
+    "BlocklistScopeEnum": [
+     "WORKSPACE",
+     "WORKSPACE_MEMBER"
+    ],
+    "CalendarEventParticipantResponseStatusEnum": [
+     "ACCEPTED",
+     "DECLINED",
+     "NEEDS_ACTION",
+     "TENTATIVE"
+    ],
+    "CallRecordingRecordingRequestStatusEnum": [
+     "CANCELED",
+     "REQUESTED"
+    ],
+    "CallRecordingStatusEnum": [
+     "COMPLETED",
+     "FAILED",
+     "JOINING",
+     "NOT_RECORDED",
+     "PROCESSING",
+     "RECORDING",
+     "SCHEDULED"
+    ],
+    "DateGranularityEnum": [
+     "DAY",
+     "DAY_OF_THE_WEEK",
+     "MONTH",
+     "MONTH_OF_THE_YEAR",
+     "NONE",
+     "QUARTER",
+     "QUARTER_OF_THE_YEAR",
+     "WEEK",
+     "YEAR"
+    ],
+    "FilterIs": [
+     "NOT_NULL",
+     "NULL"
+    ],
+    "FirstDayOfTheWeek": [
+     "MONDAY",
+     "SATURDAY",
+     "SUNDAY"
+    ],
+    "MessageCampaignStatusEnum": [
+     "CANCELED",
+     "DRAFT",
+     "SCHEDULED",
+     "SENDING",
+     "SENT",
+     "SENT_WITH_ERRORS"
+    ],
+    "MessageChannelMessageAssociationDirectionEnum": [
+     "INCOMING",
+     "OUTGOING"
+    ],
+    "MessageParticipantRoleEnum": [
+     "BCC",
+     "CC",
+     "FROM",
+     "REPLY_TO",
+     "TO"
+    ],
+    "OpportunityStageEnum": [
+     "CUSTOMER",
+     "MEETING",
+     "NEW",
+     "PROPOSAL",
+     "SCREENING"
+    ],
+    "OrderByDirection": [
+     "AscNullsFirst",
+     "AscNullsLast",
+     "DescNullsFirst",
+     "DescNullsLast"
+    ],
+    "RecordShareAccessLevel": [
+     "FULL",
+     "NONE",
+     "READ",
+     "READ_WRITE"
+    ],
+    "TaskStatusEnum": [
+     "DONE",
+     "IN_PROGRESS",
+     "TODO"
+    ],
+    "WorkflowRunStatusEnum": [
+     "COMPLETED",
+     "ENQUEUED",
+     "FAILED",
+     "NOT_STARTED",
+     "RUNNING",
+     "STOPPED",
+     "STOPPING"
+    ],
+    "WorkspaceMemberDateFormatEnum": [
+     "DAY_FIRST",
+     "MONTH_FIRST",
+     "SYSTEM",
+     "YEAR_FIRST"
+    ],
+    "WorkspaceMemberNumberFormatEnum": [
+     "APOSTROPHE_AND_DOT",
+     "COMMAS_AND_DOT",
+     "DOTS_AND_COMMA",
+     "SPACES_AND_COMMA",
+     "SYSTEM"
+    ],
+    "WorkspaceMemberTimeFormatEnum": [
+     "HOUR_12",
+     "HOUR_24",
+     "SYSTEM"
+    ],
+    "__DirectiveLocation": [
+     "ARGUMENT_DEFINITION",
+     "DIRECTIVE_DEFINITION",
+     "ENUM",
+     "ENUM_VALUE",
+     "FIELD",
+     "FIELD_DEFINITION",
+     "FRAGMENT_DEFINITION",
+     "FRAGMENT_SPREAD",
+     "INLINE_FRAGMENT",
+     "INPUT_FIELD_DEFINITION",
+     "INPUT_OBJECT",
+     "INTERFACE",
+     "MUTATION",
+     "OBJECT",
+     "QUERY",
+     "SCALAR",
+     "SCHEMA",
+     "SUBSCRIPTION",
+     "UNION",
+     "VARIABLE_DEFINITION"
+    ],
+    "__TypeKind": [
+     "ENUM",
+     "INPUT_OBJECT",
+     "INTERFACE",
+     "LIST",
+     "NON_NULL",
+     "OBJECT",
+     "SCALAR",
+     "UNION"
+    ]
+   },
+   "walkEnums": 23,
+   "walkEnumsWithLabels": 23,
+   "walkLabels": 125,
+   "walkTypes": 670
+  },
+  "reference": {
+   "http": 200,
+   "named": {
+    "PermissionFlagType": {
+     "http": 200,
+     "kind": "ENUM",
+     "labels": [
+      "AI",
+      "AI_SETTINGS",
+      "API_KEYS_AND_WEBHOOKS",
+      "APPLICATIONS",
+      "BILLING",
+      "CODE_INTERPRETER_TOOL",
+      "CONNECTED_ACCOUNTS",
+      "CREATE_CALENDAR_EVENT_TOOL",
+      "DATA_MODEL",
+      "DOWNLOAD_FILE",
+      "EXPORT_CSV",
+      "HTTP_REQUEST_TOOL",
+      "IMPERSONATE",
+      "IMPORT_CSV",
+      "LAYOUTS",
+      "MARKETPLACE_APPS",
+      "PROFILE_INFORMATION",
+      "READ_PRIVATE_CHANNELS",
+      "ROLES",
+      "SECURITY",
+      "SEND_EMAIL_TOOL",
+      "SSO_BYPASS",
+      "UPLOAD_FILE",
+      "VIEWS",
+      "WORKFLOWS",
+      "WORKSPACE",
+      "WORKSPACE_MEMBERS"
+     ],
+     "name": "PermissionFlagType",
+     "present": true,
+     "source": "per-type",
+     "tried": [
+      "PermissionFlagType"
+     ]
+    },
+    "RowLevelPermissionPredicateGroupLogicalOperator": {
+     "http": 200,
+     "kind": "ENUM",
+     "labels": [
+      "AND",
+      "OR"
+     ],
+     "name": "RowLevelPermissionPredicateGroupLogicalOperator",
+     "present": true,
+     "source": "per-type",
+     "tried": [
+      "RowLevelPermissionPredicateGroupLogicalOperator"
+     ]
+    },
+    "RowLevelPermissionPredicateOperand": {
+     "http": 200,
+     "kind": "ENUM",
+     "labels": [
+      "CONTAINS",
+      "DOES_NOT_CONTAIN",
+      "GREATER_THAN_OR_EQUAL",
+      "IS",
+      "IS_AFTER",
+      "IS_BEFORE",
+      "IS_EMPTY",
+      "IS_IN_FUTURE",
+      "IS_IN_PAST",
+      "IS_NOT",
+      "IS_NOT_EMPTY",
+      "IS_NOT_NULL",
+      "IS_RELATIVE",
+      "IS_TODAY",
+      "LESS_THAN_OR_EQUAL",
+      "VECTOR_SEARCH"
+     ],
+     "name": "RowLevelPermissionPredicateOperand",
+     "present": true,
+     "source": "per-type",
+     "tried": [
+      "RowLevelPermissionPredicateOperand"
+     ]
+    },
+    "WorkflowActionType": {
+     "http": 200,
+     "kind": "ENUM",
+     "labels": [
+      "AI_AGENT",
+      "CLASSIFY",
+      "CODE",
+      "CREATE_CALENDAR_EVENT",
+      "CREATE_RECORD",
+      "DELAY",
+      "DELETE_RECORD",
+      "DRAFT_EMAIL",
+      "EMPTY",
+      "FILTER",
+      "FIND_RECORDS",
+      "FORM",
+      "HTTP_REQUEST",
+      "IF_ELSE",
+      "ITERATOR",
+      "LOGIC_FUNCTION",
+      "MCP_TOOL",
+      "PICK_RECORD",
+      "SEND_CHAT_MESSAGE",
+      "SEND_EMAIL",
+      "UPDATE_RECORD",
+      "UPSERT_RECORD",
+      "WAIT_FOR_EVENT"
+     ],
+     "name": "WorkflowActionType",
+     "present": true,
+     "source": "per-type",
+     "tried": [
+      "WorkflowActionType"
+     ]
+    },
+    "WorkflowRunStatus": {
+     "labels": [],
+     "present": false,
+     "source": "answered null __type",
+     "tried": [
+      "WorkflowRunStatus",
+      "WorkflowRunStatusEnum"
+     ]
+    },
+    "WorkflowStepStatus": {
+     "labels": [],
+     "present": false,
+     "source": "answered null __type",
+     "tried": [
+      "WorkflowStepStatus",
+      "WorkflowStepStatusEnum"
+     ]
+    }
+   },
+   "plane": "/metadata",
+   "variableForm": {
+    "answered": true,
+    "codes": [],
+    "http": 200
+   },
+   "walkEnumLabels": {
+    "AgentChatChannelAssignmentFilter": [
+     "ANY",
+     "ASSIGNED",
+     "ASSIGNED_TO_ME",
+     "UNASSIGNED"
+    ],
+    "AgentChatChannelThreadFilter": [
+     "ANY",
+     "MENTIONED",
+     "NEEDS_INPUT"
+    ],
+    "AgentChatChannelThreadStatus": [
+     "DONE",
+     "OPEN",
+     "SNOOZED"
+    ],
+    "AgentChatInboxAction": [
+     "ARCHIVE",
+     "MOVE_TO_INBOX",
+     "READ",
+     "SNOOZE",
+     "SUBSCRIBE",
+     "UNREAD",
+     "UNSUBSCRIBE"
+    ],
+    "AgentTurnStatus": [
+     "CANCELLED",
+     "COMPLETED",
+     "FAILED",
+     "RUNNING",
+     "WAITING_FOR_INPUT"
+    ],
+    "AggregateOperations": [
+     "AVG",
+     "COUNT",
+     "COUNT_EMPTY",
+     "COUNT_FALSE",
+     "COUNT_NOT_EMPTY",
+     "COUNT_TRUE",
+     "COUNT_UNIQUE_VALUES",
+     "MAX",
+     "MIN",
+     "PERCENTAGE_EMPTY",
+     "PERCENTAGE_NOT_EMPTY",
+     "SUM"
+    ],
+    "AiChatAssistantMode": [
+     "AUTOMATIC",
+     "MENTION_ONLY",
+     "NEVER"
+    ],
+    "AiModelTier": [
+     "balanced",
+     "extraFast",
+     "extraSmart",
+     "fast",
+     "smart"
+    ],
+    "AllMetadataName": [
+     "agent",
+     "agentChatChannel",
+     "agentChatChannelRole",
+     "applicationVariable",
+     "commandMenuItem",
+     "connectionProvider",
+     "fieldMetadata",
+     "fieldMetadataOption",
+     "fieldPermission",
+     "frontComponent",
+     "index",
+     "logicFunction",
+     "mcpServer",
+     "messagingProvider",
+     "navigationMenuItem",
+     "objectMetadata",
+     "objectPermission",
+     "pageLayout",
+     "pageLayoutTab",
+     "pageLayoutWidget",
+     "permissionFlag",
+     "relatedRecordPath",
+     "role",
+     "rolePermissionFlag",
+     "roleTarget",
+     "rowLevelPermissionPredicate",
+     "rowLevelPermissionPredicateGroup",
+     "rowLevelPermissionRule",
+     "searchFieldMetadata",
+     "settingsMenuItem",
+     "skill",
+     "timelineActivityType",
+     "validationRule",
+     "view",
+     "viewField",
+     "viewFieldGroup",
+     "viewFilter",
+     "viewFilterGroup",
+     "viewGroup",
+     "viewSort",
+     "webhook",
+     "workflow",
+     "workflowVersion"
+    ],
+    "AnalyticsType": [
+     "PAGEVIEW",
+     "TRACK"
+    ],
+    "AppKeyValueScope": [
+     "SERVER",
+     "WORKSPACE"
+    ],
+    "ApplicationExportCoverageStatus": [
+     "ENGINE_DERIVED",
+     "EXCLUDED",
+     "EXPORTED",
+     "FOREIGN_OWNED",
+     "UNSUPPORTED"
+    ],
+    "ApplicationHealthStatus": [
+     "ERROR",
+     "INFO",
+     "NEUTRAL",
+     "OK",
+     "SUCCESS",
+     "UNKNOWN",
+     "WARNING"
+    ],
+    "ApplicationRegistrationSourceType": [
+     "BUNDLED",
+     "LOCAL",
+     "NPM",
+     "OAUTH_ONLY",
+     "TARBALL"
+    ],
+    "ApplicationVariableScope": [
+     "USER",
+     "WORKSPACE"
+    ],
+    "AxisNameDisplay": [
+     "BOTH",
+     "NONE",
+     "X",
+     "Y"
+    ],
+    "BarChartGroupMode": [
+     "GROUPED",
+     "STACKED"
+    ],
+    "BarChartLayout": [
+     "HORIZONTAL",
+     "VERTICAL"
+    ],
+    "BillingEntitlementKey": [
+     "AUDIT_LOGS",
+     "CUSTOM_DOMAIN",
+     "CUSTOM_ROLES",
+     "RECORD_SHARING",
+     "RLS",
+     "SSO",
+     "USAGE_LIMIT",
+     "VALIDATION_RULES"
+    ],
+    "BillingPlanKey": [
+     "ENTERPRISE",
+     "ORGANIZATION_V2",
+     "PRO",
+     "PRO_V2"
+    ],
+    "BillingProductKey": [
+     "APPLICATION",
+     "BASE_PRODUCT",
+     "RESOURCE_CREDIT"
+    ],
+    "BillingSubscriptionCollectionMethod": [
+     "CHARGE_AUTOMATICALLY",
+     "SEND_INVOICE"
+    ],
+    "CalendarChannelContactAutoCreationPolicy": [
+     "AS_ORGANIZER",
+     "AS_PARTICIPANT",
+     "AS_PARTICIPANT_AND_ORGANIZER",
+     "NONE"
+    ],
+    "CalendarChannelSyncStage": [
+     "CALENDAR_EVENTS_IMPORT_ONGOING",
+     "CALENDAR_EVENTS_IMPORT_PENDING",
+     "CALENDAR_EVENTS_IMPORT_SCHEDULED",
+     "CALENDAR_EVENT_LIST_FETCH_ONGOING",
+     "CALENDAR_EVENT_LIST_FETCH_PENDING",
+     "CALENDAR_EVENT_LIST_FETCH_SCHEDULED",
+     "FAILED",
+     "PENDING_CONFIGURATION"
+    ],
+    "CalendarChannelSyncStatus": [
+     "ACTIVE",
+     "FAILED_INSUFFICIENT_PERMISSIONS",
+     "FAILED_UNKNOWN",
+     "NOT_SYNCED",
+     "ONGOING"
+    ],
+    "CalendarChannelVisibility": [
+     "METADATA",
+     "SHARE_EVERYTHING"
+    ],
+    "CaptchaDriverType": [
+     "GOOGLE_RECAPTCHA",
+     "TURNSTILE"
+    ],
+    "ChartNumberFormat": [
+     "FULL",
+     "SHORT"
+    ],
+    "CommandMenuItemAvailabilityType": [
+     "FALLBACK",
+     "GLOBAL",
+     "GLOBAL_OBJECT_CONTEXT",
+     "RECORD_SELECTION"
+    ],
+    "ConnectedAccountScope": [
+     "USER",
+     "WORKSPACE"
+    ],
+    "ConnectionProviderScope": [
+     "USER",
+     "WORKSPACE"
+    ],
+    "DatabaseEventAction": [
+     "CREATED",
+     "DELETED",
+     "DESTROYED",
+     "RESTORED",
+     "UPDATED",
+     "UPSERTED"
+    ],
+    "EmailConnectionSecurity": [
+     "NONE",
+     "SSL_TLS",
+     "STARTTLS"
+    ],
+    "EmailingDomainStatus": [
+     "FAILED",
+     "PENDING",
+     "TEMPORARY_FAILURE",
+     "VERIFIED"
+    ],
+    "EmailingDomainTenantStatus": [
+     "ACTIVE",
+     "PAUSED",
+     "SANDBOX"
+    ],
+    "EngineComponentKey": [
+     "ACTIVATE_WORKFLOW",
+     "ADD_NODE_WORKFLOW",
+     "ADD_TO_FAVORITES",
+     "ADD_TO_MESSAGE_LIST",
+     "ADD_VIEW_TO_MESSAGE_LIST",
+     "ASK_AI",
+     "ASSIGN_AI_CHAT",
+     "CANCEL_DASHBOARD_LAYOUT",
+     "CANCEL_MESSAGE_CAMPAIGN",
+     "COMPOSE_CAMPAIGN",
+     "COMPOSE_EMAIL",
+     "CREATE_NEW_RECORD",
+     "CREATE_NEW_VIEW",
+     "DEACTIVATE_WORKFLOW",
+     "DELETE_MULTIPLE_RECORDS",
+     "DELETE_RECORDS",
+     "DELETE_SINGLE_RECORD",
+     "DESTROY_MULTIPLE_RECORDS",
+     "DESTROY_RECORDS",
+     "DESTROY_SINGLE_RECORD",
+     "DISCARD_DRAFT_WORKFLOW",
+     "DUPLICATE_DASHBOARD",
+     "DUPLICATE_MESSAGE_CAMPAIGN",
+     "DUPLICATE_MESSAGE_LIST",
+     "DUPLICATE_WORKFLOW",
+     "EDIT_DASHBOARD_LAYOUT",
+     "EDIT_RECORD_PAGE_LAYOUT",
+     "EMAIL_BLOCK_SETTINGS",
+     "EMAIL_PAGE_STYLE",
+     "EXPORT_FROM_RECORD_INDEX",
+     "EXPORT_FROM_RECORD_SHOW",
+     "EXPORT_MULTIPLE_RECORDS",
+     "EXPORT_RECORDS",
+     "EXPORT_VIEW",
+     "FRONT_COMPONENT_RENDERER",
+     "GO_TO_COMPANIES",
+     "GO_TO_DASHBOARDS",
+     "GO_TO_NOTES",
+     "GO_TO_OPPORTUNITIES",
+     "GO_TO_PEOPLE",
+     "GO_TO_RUNS",
+     "GO_TO_SETTINGS",
+     "GO_TO_TASKS",
+     "GO_TO_WORKFLOWS",
+     "HIDE_DELETED_RECORDS",
+     "IMPORT_RECORDS",
+     "MARK_AI_CHAT_AS_DONE",
+     "MARK_AI_CHAT_AS_READ",
+     "MARK_AI_CHAT_AS_UNREAD",
+     "MERGE_MULTIPLE_RECORDS",
+     "MERGE_WITH_RECORD",
+     "NAVIGATE_TO_NEXT_RECORD",
+     "NAVIGATE_TO_PREVIOUS_RECORD",
+     "NAVIGATION",
+     "NEW_AI_CHAT",
+     "REMOVE_FROM_FAVORITES",
+     "REOPEN_AI_CHAT",
+     "REPLY_TO_EMAIL_THREAD",
+     "RESTORE_MULTIPLE_RECORDS",
+     "RESTORE_RECORDS",
+     "RESTORE_SINGLE_RECORD",
+     "RETRY_WORKFLOW_RUN",
+     "SAVE_DASHBOARD_LAYOUT",
+     "SEARCH_RECORDS",
+     "SEARCH_RECORDS_FALLBACK",
+     "SEE_ACTIVE_VERSION_WORKFLOW",
+     "SEE_DELETED_RECORDS",
+     "SEE_RUNS_WORKFLOW",
+     "SEE_RUNS_WORKFLOW_VERSION",
+     "SEE_VERSIONS_WORKFLOW",
+     "SEE_VERSIONS_WORKFLOW_VERSION",
+     "SEE_WORKFLOW_WORKFLOW_RUN",
+     "SEE_WORKFLOW_WORKFLOW_VERSION",
+     "SEND_MESSAGE_CAMPAIGN",
+     "SEND_MESSAGE_CAMPAIGN_TEST",
+     "SHARE_RECORD",
+     "SNOOZE_AI_CHAT",
+     "STOP_WORKFLOW_RUN",
+     "SUBSCRIBE_TO_AI_CHAT",
+     "TEST_WORKFLOW",
+     "TIDY_UP_WORKFLOW",
+     "TOGGLE_WORKFLOW_VISIBILITY",
+     "TRIGGER_WORKFLOW_VERSION",
+     "UNSUBSCRIBE_FROM_AI_CHAT",
+     "UPDATE_MULTIPLE_RECORDS",
+     "USE_AS_DRAFT_WORKFLOW_VERSION",
+     "VIEW_PREVIOUS_AI_CHATS"
+    ],
+    "EventLogFilterOperand": [
+     "IS",
+     "IS_NOT"
+    ],
+    "EventLogTable": [
+     "APPLICATION_LOG",
+     "OBJECT_EVENT",
+     "PAGEVIEW",
+     "USAGE_EVENT",
+     "WORKSPACE_EVENT"
+    ],
+    "FeatureFlagKey": [
+     "IS_ACCESS_GROUPS_ENABLED",
+     "IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED",
+     "IS_AI_CHAT_COMPONENT_BUILDER_ENABLED",
+     "IS_AI_CHAT_INBOX_ENABLED",
+     "IS_AI_DATA_POLICY_ENABLED",
+     "IS_APPLICATION_PRICE_BILLING_ENABLED",
+     "IS_CALENDAR_EVENT_SHARED_ACROSS_CHANNELS_ENABLED",
+     "IS_CALENDAR_INTERNAL_EVENTS_FILTER_ENABLED",
+     "IS_CALENDAR_RECURRING_EVENT_HORIZON_ENABLED",
+     "IS_CHANNEL_VISIBILITY_RLS_ENABLED",
+     "IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED",
+     "IS_CREATE_RECORDS_PERMISSION_ENABLED",
+     "IS_CUSTOMIZABLE_SIDEBAR_ENABLED",
+     "IS_GETTING_STARTED_ENABLED",
+     "IS_INTERNAL_IMPORT_COLUMN_ENABLED",
+     "IS_LOOKUP_COLUMNS_ENABLED",
+     "IS_MCP_SERVERS_ENABLED",
+     "IS_MESSAGE_ATTACHMENT_ENABLED",
+     "IS_PRIVATE_RECORDS_ENABLED",
+     "IS_RECORD_GROUP_TABS_ENABLED",
+     "IS_RECORD_LEVEL_SHARING_ENABLED",
+     "IS_RELATED_RECORD_PATHS_ENABLED",
+     "IS_REST_METADATA_API_NEW_FORMAT_DIRECT",
+     "IS_ROW_LEVEL_PERMISSION_RELATION_HOP_ENABLED"
+    ],
+    "FieldDisplayMode": [
+     "CARD",
+     "EDITOR",
+     "FIELD",
+     "TABLE",
+     "VIEW"
+    ],
+    "FieldMetadataType": [
+     "ACTOR",
+     "ADDRESS",
+     "ARRAY",
+     "BOOLEAN",
+     "CURRENCY",
+     "DATE",
+     "DATE_TIME",
+     "EMAILS",
+     "FILES",
+     "FULL_NAME",
+     "LINKS",
+     "MORPH_RELATION",
+     "MULTI_SELECT",
+     "NUMBER",
+     "NUMERIC",
+     "PHONES",
+     "POSITION",
+     "RATING",
+     "RAW_JSON",
+     "RELATION",
+     "RICH_TEXT",
+     "SELECT",
+     "TEXT",
+     "TS_VECTOR",
+     "UUID"
+    ],
+    "FileFolder": [
+     "AgentChat",
+     "AppTarball",
+     "BuiltFrontComponent",
+     "BuiltLogicFunction",
+     "CorePicture",
+     "Dependencies",
+     "Dpa",
+     "EmailAttachment",
+     "EmailImage",
+     "FilesField",
+     "GeneratedSdkClient",
+     "PublicAsset",
+     "RecordExport",
+     "Source",
+     "Workflow",
+     "WorkspaceDataExport"
+    ],
+    "GettingStartedStepActionKey": [
+     "BOOK_CALL",
+     "CONNECT_MAILBOX",
+     "CUSTOMIZE_DATA_MODEL",
+     "FOLLOW_UP_DEALS",
+     "HANDOVER_DEALS",
+     "IMPORT_DATA",
+     "INSTALL_APP",
+     "INVITE_TEAM"
+    ],
+    "GettingStartedStepKind": [
+     "CUSTOM",
+     "PROMPT",
+     "WORKFLOW"
+    ],
+    "GraphOrderBy": [
+     "FIELD_ASC",
+     "FIELD_DESC",
+     "FIELD_POSITION_ASC",
+     "FIELD_POSITION_DESC",
+     "MANUAL",
+     "VALUE_ASC",
+     "VALUE_DESC"
+    ],
+    "IdentityProviderType": [
+     "OIDC",
+     "SAML"
+    ],
+    "IndexType": [
+     "BTREE",
+     "GIN"
+    ],
+    "JobState": [
+     "ACTIVE",
+     "COMPLETED",
+     "DELAYED",
+     "FAILED",
+     "PRIORITIZED",
+     "WAITING",
+     "WAITING_CHILDREN"
+    ],
+    "LogicFunctionExecutionMode": [
+     "LIVE",
+     "PREBUILT"
+    ],
+    "LogicFunctionExecutionStatus": [
+     "ERROR",
+     "IDLE",
+     "SUCCESS"
+    ],
+    "MessageChannelContactAutoCreationPolicy": [
+     "NONE",
+     "SENT",
+     "SENT_AND_RECEIVED"
+    ],
+    "MessageChannelPendingGroupEmailsAction": [
+     "GROUP_EMAILS_DELETION",
+     "GROUP_EMAILS_IMPORT",
+     "NONE"
+    ],
+    "MessageChannelSyncStage": [
+     "FAILED",
+     "MESSAGES_IMPORT_ONGOING",
+     "MESSAGES_IMPORT_PENDING",
+     "MESSAGES_IMPORT_SCHEDULED",
+     "MESSAGE_LIST_FETCH_ONGOING",
+     "MESSAGE_LIST_FETCH_PENDING",
+     "MESSAGE_LIST_FETCH_SCHEDULED",
+     "PENDING_CONFIGURATION"
+    ],
+    "MessageChannelSyncStatus": [
+     "ACTIVE",
+     "FAILED_INSUFFICIENT_PERMISSIONS",
+     "FAILED_UNKNOWN",
+     "NOT_SYNCED",
+     "ONGOING"
+    ],
+    "MessageChannelType": [
+     "APP",
+     "EMAIL",
+     "EMAIL_GROUP",
+     "SMS"
+    ],
+    "MessageChannelVisibility": [
+     "METADATA",
+     "SHARE_EVERYTHING",
+     "SUBJECT"
+    ],
+    "MessageFolderImportPolicy": [
+     "ALL_FOLDERS",
+     "SELECTED_FOLDERS"
+    ],
+    "MessageFolderPendingSyncAction": [
+     "FOLDER_DELETION",
+     "FOLDER_IMPORT",
+     "NONE"
+    ],
+    "MessageParticipantRole": [
+     "BCC",
+     "CC",
+     "FROM",
+     "REPLY_TO",
+     "TO"
+    ],
+    "MessageSuppressionReason": [
+     "BOUNCE",
+     "COMPLAINT",
+     "TRACKING",
+     "UNSUBSCRIBE"
+    ],
+    "MessageSuppressionSource": [
+     "SYSTEM",
+     "WEBHOOK"
+    ],
+    "MetadataEventAction": [
+     "CREATED",
+     "DELETED",
+     "UPDATED"
+    ],
+    "MetadataTranslationProvenance": [
+     "INHERITED",
+     "SHIPPED",
+     "WORKSPACE"
+    ],
+    "ModelFamily": [
+     "CLAUDE",
+     "GEMINI",
+     "GPT",
+     "GROK",
+     "MISTRAL"
+    ],
+    "NavigationMenuItemType": [
+     "AGENT",
+     "AGENT_CHAT_CHANNEL",
+     "FOLDER",
+     "LINK",
+     "NATIVE_PAGE",
+     "OBJECT",
+     "PAGE_LAYOUT",
+     "RECORD",
+     "SECTION",
+     "TAB",
+     "VIEW",
+     "WORKFLOW"
+    ],
+    "ObjectOpenRecordIn": [
+     "RECORD_PAGE",
+     "SIDE_PANEL",
+     "USER_CHOICE"
+    ],
+    "ObjectRecordGroupByDateGranularity": [
+     "DAY",
+     "DAY_OF_THE_WEEK",
+     "MONTH",
+     "MONTH_OF_THE_YEAR",
+     "NONE",
+     "QUARTER",
+     "QUARTER_OF_THE_YEAR",
+     "WEEK",
+     "YEAR"
+    ],
+    "OnboardingStatus": [
+     "BOOK_CALL",
+     "COMPLETED",
+     "INVITE_TEAM",
+     "PLAN_REQUIRED",
+     "PROFILE_CREATION",
+     "SYNC_EMAIL",
+     "WORKSPACE_ACTIVATION"
+    ],
+    "OpenRecordIn": [
+     "RECORD_PAGE",
+     "SIDE_PANEL"
+    ],
+    "PageLayoutTabLayoutMode": [
+     "GRID",
+     "VERTICAL_LIST"
+    ],
+    "PageLayoutType": [
+     "DASHBOARD",
+     "RECORD_FORM",
+     "RECORD_INDEX",
+     "RECORD_PAGE",
+     "STANDALONE_PAGE"
+    ],
+    "PageLayoutWidgetVerticalListHeightBehavior": [
+     "FIT_CONTENT",
+     "TAB_VIEWPORT"
+    ],
+    "PermissionFlagType": [
+     "AI",
+     "AI_SETTINGS",
+     "API_KEYS_AND_WEBHOOKS",
+     "APPLICATIONS",
+     "BILLING",
+     "CODE_INTERPRETER_TOOL",
+     "CONNECTED_ACCOUNTS",
+     "CREATE_CALENDAR_EVENT_TOOL",
+     "DATA_MODEL",
+     "DOWNLOAD_FILE",
+     "EXPORT_CSV",
+     "HTTP_REQUEST_TOOL",
+     "IMPERSONATE",
+     "IMPORT_CSV",
+     "LAYOUTS",
+     "MARKETPLACE_APPS",
+     "PROFILE_INFORMATION",
+     "READ_PRIVATE_CHANNELS",
+     "ROLES",
+     "SECURITY",
+     "SEND_EMAIL_TOOL",
+     "SSO_BYPASS",
+     "UPLOAD_FILE",
+     "VIEWS",
+     "WORKFLOWS",
+     "WORKSPACE",
+     "WORKSPACE_MEMBERS"
+    ],
+    "RecordShareAccessLevel": [
+     "FULL",
+     "NONE",
+     "READ",
+     "READ_WRITE"
+    ],
+    "RecordSharePrincipalType": [
+     "EVERYONE",
+     "ROLE",
+     "WORKSPACE_MEMBER"
+    ],
+    "RecordShareRowCause": [
+     "APPLICATION",
+     "MANUAL",
+     "OWNER",
+     "RULE"
+    ],
+    "RelationType": [
+     "MANY_TO_ONE",
+     "ONE_TO_MANY"
+    ],
+    "RowLevelPermissionPredicateGroupLogicalOperator": [
+     "AND",
+     "OR"
+    ],
+    "RowLevelPermissionPredicateOperand": [
+     "CONTAINS",
+     "DOES_NOT_CONTAIN",
+     "GREATER_THAN_OR_EQUAL",
+     "IS",
+     "IS_AFTER",
+     "IS_BEFORE",
+     "IS_EMPTY",
+     "IS_IN_FUTURE",
+     "IS_IN_PAST",
+     "IS_NOT",
+     "IS_NOT_EMPTY",
+     "IS_NOT_NULL",
+     "IS_RELATIVE",
+     "IS_TODAY",
+     "LESS_THAN_OR_EQUAL",
+     "VECTOR_SEARCH"
+    ],
+    "RunAgentMessageRole": [
+     "assistant",
+     "user"
+    ],
+    "SSOIdentityProviderStatus": [
+     "Active",
+     "Error",
+     "Inactive"
+    ],
+    "SettingsMenuItemScope": [
+     "USER",
+     "WORKSPACE"
+    ],
+    "SubscriptionInterval": [
+     "Month",
+     "Year"
+    ],
+    "SubscriptionStatus": [
+     "Active",
+     "Canceled",
+     "Incomplete",
+     "IncompleteExpired",
+     "PastDue",
+     "Paused",
+     "Trialing",
+     "Unpaid"
+    ],
+    "SupportDriver": [
+     "FRONT",
+     "NONE"
+    ],
+    "UnsubscribeHostnameStatus": [
+     "ACTIVE",
+     "FAILED",
+     "PENDING"
+    ],
+    "UnsubscribeTopicVisibility": [
+     "PRIVATE",
+     "PUBLIC"
+    ],
+    "UsageOperationType": [
+     "AI_CHAT_TOKEN",
+     "AI_WORKFLOW_TOKEN",
+     "AI_WORKFLOW_WEB_SEARCH",
+     "ALL",
+     "API_REQUEST",
+     "APP_OPERATION",
+     "CALL_RECORDING",
+     "CODE_EXECUTION",
+     "EMAIL_SEND",
+     "MESSAGE_CAMPAIGN_SEND",
+     "RECORD_WRITE",
+     "STORAGE_FILE",
+     "SUBSCRIPTION",
+     "WEBHOOK_CALL",
+     "WEB_SEARCH",
+     "WORKFLOW_EXECUTION"
+    ],
+    "UsageResourceType": [
+     "AI",
+     "ALL",
+     "API",
+     "APP",
+     "EMAIL",
+     "LOGIC_FUNCTION",
+     "RECORD",
+     "STORAGE",
+     "WEBHOOK",
+     "WORKFLOW"
+    ],
+    "UsageUnit": [
+     "BYTE",
+     "COMPLEXITY",
+     "CREDIT",
+     "FILE",
+     "INVOCATION",
+     "MILLISECOND",
+     "MINUTE",
+     "RECORD",
+     "REQUEST",
+     "SEAT",
+     "TOKEN",
+     "USER_CREDIT"
+    ],
+    "UserCreditsFallback": [
+     "STOP",
+     "WORKSPACE_CREDITS"
+    ],
+    "ViewCalendarLayout": [
+     "DAY",
+     "MONTH",
+     "WEEK"
+    ],
+    "ViewFilterGroupLogicalOperator": [
+     "AND",
+     "NOT",
+     "OR"
+    ],
+    "ViewFilterOperand": [
+     "CONTAINS",
+     "DOES_NOT_CONTAIN",
+     "GREATER_THAN_OR_EQUAL",
+     "IS",
+     "IS_AFTER",
+     "IS_BEFORE",
+     "IS_EMPTY",
+     "IS_IN_FUTURE",
+     "IS_IN_PAST",
+     "IS_NOT",
+     "IS_NOT_EMPTY",
+     "IS_NOT_NULL",
+     "IS_RELATIVE",
+     "IS_TODAY",
+     "LESS_THAN_OR_EQUAL",
+     "VECTOR_SEARCH"
+    ],
+    "ViewKey": [
+     "INDEX"
+    ],
+    "ViewOpenRecordIn": [
+     "RECORD_PAGE",
+     "SIDE_PANEL"
+    ],
+    "ViewSortDirection": [
+     "ASC",
+     "DESC"
+    ],
+    "ViewType": [
+     "CALENDAR",
+     "CALENDAR_WIDGET",
+     "FIELDS_WIDGET",
+     "KANBAN",
+     "KANBAN_WIDGET",
+     "LIST",
+     "LIST_WIDGET",
+     "TABLE",
+     "TABLE_WIDGET"
+    ],
+    "ViewVisibility": [
+     "UNLISTED",
+     "WORKSPACE"
+    ],
+    "WidgetConfigurationType": [
+     "AGGREGATE_CHART",
+     "BAR_CHART",
+     "CALENDAR",
+     "CALL_RECORDING_SUMMARY",
+     "CALL_RECORDING_TRANSCRIPT",
+     "CHAT",
+     "CHAT_THREADS",
+     "EMAILS",
+     "EMAIL_THREAD",
+     "FIELD",
+     "FIELDS",
+     "FIELD_RICH_TEXT",
+     "FILES",
+     "FORM_FIELD",
+     "FRONT_COMPONENT",
+     "IFRAME",
+     "LINE_CHART",
+     "MESSAGE_CAMPAIGN_BODY",
+     "MESSAGE_CAMPAIGN_DETAILS",
+     "NOTES",
+     "PIE_CHART",
+     "RECORD_TABLE",
+     "STANDALONE_RICH_TEXT",
+     "TASKS",
+     "TIMELINE",
+     "VIEW",
+     "WORKFLOW",
+     "WORKFLOW_RUN",
+     "WORKFLOW_VERSION"
+    ],
+    "WidgetType": [
+     "CALENDAR",
+     "CALL_RECORDING_SUMMARY",
+     "CALL_RECORDING_TRANSCRIPT",
+     "CHAT",
+     "CHAT_THREADS",
+     "EMAILS",
+     "EMAIL_THREAD",
+     "FIELD",
+     "FIELDS",
+     "FIELD_RICH_TEXT",
+     "FILES",
+     "FORM_FIELD",
+     "FRONT_COMPONENT",
+     "GRAPH",
+     "IFRAME",
+     "MESSAGE_CAMPAIGN_BODY",
+     "MESSAGE_CAMPAIGN_DETAILS",
+     "NOTES",
+     "RECORD_TABLE",
+     "STANDALONE_RICH_TEXT",
+     "TASKS",
+     "TIMELINE",
+     "VIEW",
+     "WORKFLOW",
+     "WORKFLOW_RUN",
+     "WORKFLOW_VERSION"
+    ],
+    "WorkflowActionType": [
+     "AI_AGENT",
+     "CLASSIFY",
+     "CODE",
+     "CREATE_CALENDAR_EVENT",
+     "CREATE_RECORD",
+     "DELAY",
+     "DELETE_RECORD",
+     "DRAFT_EMAIL",
+     "EMPTY",
+     "FILTER",
+     "FIND_RECORDS",
+     "FORM",
+     "HTTP_REQUEST",
+     "IF_ELSE",
+     "ITERATOR",
+     "LOGIC_FUNCTION",
+     "MCP_TOOL",
+     "PICK_RECORD",
+     "SEND_CHAT_MESSAGE",
+     "SEND_EMAIL",
+     "UPDATE_RECORD",
+     "UPSERT_RECORD",
+     "WAIT_FOR_EVENT"
+    ],
+    "WorkspaceActivationStatus": [
+     "ACTIVE",
+     "CREATED",
+     "INACTIVE",
+     "ONGOING_CREATION",
+     "PENDING_CREATION",
+     "SUSPENDED"
+    ],
+    "WorkspaceCompanyEnrichmentOutcome": [
+     "matched",
+     "transientError",
+     "unavailable"
+    ],
+    "WorkspaceDiscoverability": [
+     "HIDDEN",
+     "MEMBERS_AND_INVITEES",
+     "PUBLIC"
+    ],
+    "WorkspaceMemberDateFormatEnum": [
+     "DAY_FIRST",
+     "MONTH_FIRST",
+     "SYSTEM",
+     "YEAR_FIRST"
+    ],
+    "WorkspaceMemberNumberFormatEnum": [
+     "APOSTROPHE_AND_DOT",
+     "COMMAS_AND_DOT",
+     "DOTS_AND_COMMA",
+     "SPACES_AND_COMMA",
+     "SYSTEM"
+    ],
+    "WorkspaceMemberTimeFormatEnum": [
+     "HOUR_12",
+     "HOUR_24",
+     "SYSTEM"
+    ],
+    "WorkspacePersonEnrichmentOutcome": [
+     "matched",
+     "transientError",
+     "unavailable"
+    ],
+    "WorkspaceSetupChatOutcome": [
+     "ALREADY_STARTED",
+     "STARTED",
+     "UNAVAILABLE"
+    ],
+    "__DirectiveLocation": [
+     "ARGUMENT_DEFINITION",
+     "DIRECTIVE_DEFINITION",
+     "ENUM",
+     "ENUM_VALUE",
+     "FIELD",
+     "FIELD_DEFINITION",
+     "FRAGMENT_DEFINITION",
+     "FRAGMENT_SPREAD",
+     "INLINE_FRAGMENT",
+     "INPUT_FIELD_DEFINITION",
+     "INPUT_OBJECT",
+     "INTERFACE",
+     "MUTATION",
+     "OBJECT",
+     "QUERY",
+     "SCALAR",
+     "SCHEMA",
+     "SUBSCRIPTION",
+     "UNION",
+     "VARIABLE_DEFINITION"
+    ],
+    "__TypeKind": [
+     "ENUM",
+     "INPUT_OBJECT",
+     "INTERFACE",
+     "LIST",
+     "NON_NULL",
+     "OBJECT",
+     "SCALAR",
+     "UNION"
+    ]
+   },
+   "walkEnums": 112,
+   "walkEnumsWithLabels": 112,
+   "walkLabels": 769,
+   "walkTypes": 730
+  },
+  "reference-core": {
+   "http": 200,
+   "named": {
+    "PermissionFlagType": {
+     "labels": [],
+     "present": false,
+     "source": "answered null __type",
+     "tried": [
+      "PermissionFlagType",
+      "PermissionFlagTypeEnum"
+     ]
+    },
+    "RowLevelPermissionPredicateGroupLogicalOperator": {
+     "labels": [],
+     "present": false,
+     "source": "answered null __type",
+     "tried": [
+      "RowLevelPermissionPredicateGroupLogicalOperator",
+      "RowLevelPermissionPredicateGroupLogicalOperatorEnum"
+     ]
+    },
+    "RowLevelPermissionPredicateOperand": {
+     "labels": [],
+     "present": false,
+     "source": "answered null __type",
+     "tried": [
+      "RowLevelPermissionPredicateOperand",
+      "RowLevelPermissionPredicateOperandEnum"
+     ]
+    },
+    "WorkflowActionType": {
+     "labels": [],
+     "present": false,
+     "source": "answered null __type",
+     "tried": [
+      "WorkflowActionType",
+      "WorkflowActionTypeEnum"
+     ]
+    },
+    "WorkflowRunStatus": {
+     "http": 200,
+     "kind": "ENUM",
+     "labels": [
+      "COMPLETED",
+      "ENQUEUED",
+      "FAILED",
+      "NOT_STARTED",
+      "RUNNING",
+      "STOPPED",
+      "STOPPING"
+     ],
+     "name": "WorkflowRunStatusEnum",
+     "present": true,
+     "source": "per-type",
+     "tried": [
+      "WorkflowRunStatus",
+      "WorkflowRunStatusEnum"
+     ]
+    },
+    "WorkflowStepStatus": {
+     "labels": [],
+     "present": false,
+     "source": "answered null __type",
+     "tried": [
+      "WorkflowStepStatus",
+      "WorkflowStepStatusEnum"
+     ]
+    }
+   },
+   "plane": "/graphql",
+   "variableForm": {
+    "answered": false,
+    "codes": [],
+    "http": 200
+   },
+   "walkEnumLabels": {
+    "ActorSourceEnum": [
+     "AGENT",
+     "API",
+     "APPLICATION",
+     "CALENDAR",
+     "EMAIL",
+     "IMPORT",
+     "MANUAL",
+     "SYSTEM",
+     "WEBHOOK",
+     "WORKFLOW"
+    ],
+    "AgentChatThreadConversationTypeEnum": [
+     "DIRECT_MESSAGE",
+     "STANDARD"
+    ],
+    "AttachmentFileCategoryEnum": [
+     "ARCHIVE",
+     "AUDIO",
+     "IMAGE",
+     "OTHER",
+     "PRESENTATION",
+     "SPREADSHEET",
+     "TEXT_DOCUMENT",
+     "VIDEO"
+    ],
+    "BlocklistScopeEnum": [
+     "WORKSPACE",
+     "WORKSPACE_MEMBER"
+    ],
+    "CalendarEventParticipantResponseStatusEnum": [
+     "ACCEPTED",
+     "DECLINED",
+     "NEEDS_ACTION",
+     "TENTATIVE"
+    ],
+    "CallRecordingRecordingRequestStatusEnum": [
+     "CANCELED",
+     "REQUESTED"
+    ],
+    "CallRecordingStatusEnum": [
+     "COMPLETED",
+     "FAILED",
+     "JOINING",
+     "NOT_RECORDED",
+     "PROCESSING",
+     "RECORDING",
+     "SCHEDULED"
+    ],
+    "DateGranularityEnum": [
+     "DAY",
+     "DAY_OF_THE_WEEK",
+     "MONTH",
+     "MONTH_OF_THE_YEAR",
+     "NONE",
+     "QUARTER",
+     "QUARTER_OF_THE_YEAR",
+     "WEEK",
+     "YEAR"
+    ],
+    "FilterIs": [
+     "NOT_NULL",
+     "NULL"
+    ],
+    "FirstDayOfTheWeek": [
+     "MONDAY",
+     "SATURDAY",
+     "SUNDAY"
+    ],
+    "MessageCampaignStatusEnum": [
+     "CANCELED",
+     "DRAFT",
+     "SCHEDULED",
+     "SENDING",
+     "SENT",
+     "SENT_WITH_ERRORS"
+    ],
+    "MessageChannelMessageAssociationDirectionEnum": [
+     "INCOMING",
+     "OUTGOING"
+    ],
+    "MessageParticipantRoleEnum": [
+     "BCC",
+     "CC",
+     "FROM",
+     "REPLY_TO",
+     "TO"
+    ],
+    "OpportunityStageEnum": [
+     "CUSTOMER",
+     "MEETING",
+     "NEW",
+     "PROPOSAL",
+     "SCREENING"
+    ],
+    "OrderByDirection": [
+     "AscNullsFirst",
+     "AscNullsLast",
+     "DescNullsFirst",
+     "DescNullsLast"
+    ],
+    "RecordShareAccessLevel": [
+     "FULL",
+     "NONE",
+     "READ",
+     "READ_WRITE"
+    ],
+    "TaskStatusEnum": [
+     "DONE",
+     "IN_PROGRESS",
+     "TODO"
+    ],
+    "WorkflowRunStatusEnum": [
+     "COMPLETED",
+     "ENQUEUED",
+     "FAILED",
+     "NOT_STARTED",
+     "RUNNING",
+     "STOPPED",
+     "STOPPING"
+    ],
+    "WorkspaceMemberDateFormatEnum": [
+     "DAY_FIRST",
+     "MONTH_FIRST",
+     "SYSTEM",
+     "YEAR_FIRST"
+    ],
+    "WorkspaceMemberNumberFormatEnum": [
+     "APOSTROPHE_AND_DOT",
+     "COMMAS_AND_DOT",
+     "DOTS_AND_COMMA",
+     "SPACES_AND_COMMA",
+     "SYSTEM"
+    ],
+    "WorkspaceMemberTimeFormatEnum": [
+     "HOUR_12",
+     "HOUR_24",
+     "SYSTEM"
+    ],
+    "__DirectiveLocation": [
+     "ARGUMENT_DEFINITION",
+     "DIRECTIVE_DEFINITION",
+     "ENUM",
+     "ENUM_VALUE",
+     "FIELD",
+     "FIELD_DEFINITION",
+     "FRAGMENT_DEFINITION",
+     "FRAGMENT_SPREAD",
+     "INLINE_FRAGMENT",
+     "INPUT_FIELD_DEFINITION",
+     "INPUT_OBJECT",
+     "INTERFACE",
+     "MUTATION",
+     "OBJECT",
+     "QUERY",
+     "SCALAR",
+     "SCHEMA",
+     "SUBSCRIPTION",
+     "UNION",
+     "VARIABLE_DEFINITION"
+    ],
+    "__TypeKind": [
+     "ENUM",
+     "INPUT_OBJECT",
+     "INTERFACE",
+     "LIST",
+     "NON_NULL",
+     "OBJECT",
+     "SCALAR",
+     "UNION"
+    ]
+   },
+   "walkEnums": 23,
+   "walkEnumsWithLabels": 23,
+   "walkLabels": 125,
+   "walkTypes": 664
+  }
+ }
+}
