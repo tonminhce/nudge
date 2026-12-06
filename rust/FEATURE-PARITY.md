@@ -8108,3 +8108,25 @@ Where the remaining 158 sit, and who owns each:
 - `WF-*` 14 - the Handlebars variable-resolution leg that is still `NOT_MEASURED`, three capture dirs
   that hold no tracks, and the trigger-kind question;
 - `CO-*` 1 - the coordinator's own.
+
+### The completion audit is now a tracked instrument, and it exposes thin evidence
+
+`python3 rust/tools/objective-audit.py [ref]` (default `origin/main`) maps every clause of the objective
+to the evidence that exists and refuses to call a clause done while its rows are open. On the published
+tree it prints: 308 scored rows, **162 open** (`CC` 22, `CO` 1, `DT` 10, `FO` 14, `KS` 31, `MO` 15, `PR`
+36, `UI` 15, `WF` 18), both api planes at 100% on every column, 13 route-extra rows, and a capture
+inventory of **3862 tracked artifacts** under `rust/parity/`.
+
+The inventory shows where the evidence is THIN, which is the risk the row count alone hides:
+
+    hotkeys         5 artifacts for 31 open rows
+    motion          2 artifacts for 15 open rows
+    permissions     5 artifacts for 36 open rows
+    app-behaviour  24 artifacts for 14 open rows
+    dto            33 artifacts for 10 open rows
+    workflow       46 artifacts for 18 open rows
+
+Motion and row-level permission are the two tiers with the most open rows and the fewest captures
+behind them: 15 rows resting on 2 artifacts, and 36 rows on 5. A row is only as good as the capture
+behind it, so those two tiers need their captures REFRESHED as part of the work, not after it - the
+same rule that caught the hotkey baseline (captured 18:54 against a `hotkeys.rs` last changed 12-04).
