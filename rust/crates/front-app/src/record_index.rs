@@ -3790,6 +3790,13 @@ pub fn RecordIndexPage() -> impl IntoView {
                 on_reset_selection.run(());
                 return;
             }
+            // Select-all has no row subject, so it answers before the chord family that needs one: the
+            // reference's grid answers Ctrl/Cmd+A from the document, with no row focused.
+            if grid_select_all.with_value(|spec| spec.matches_event(event)) {
+                event.prevent_default();
+                on_select_all.run(!all_visible_selected.get_untracked());
+                return;
+            }
             let Some(active_index) = current else {
                 return;
             };
@@ -3808,9 +3815,6 @@ pub fn RecordIndexPage() -> impl IntoView {
             } else if grid_select_range.with_value(|spec| spec.matches_event(event)) {
                 event.prevent_default();
                 on_select_range.run(active_index);
-            } else if grid_select_all.with_value(|spec| spec.matches_event(event)) {
-                event.prevent_default();
-                on_select_all.run(!all_visible_selected.get_untracked());
             }
         },
     ));
@@ -7485,6 +7489,26 @@ mod tests {
         assert!(
             row.contains("on_activate.run(keyboard_show_path"),
             "keyboard activation on the row still opens the record"
+        );
+    }
+
+    #[test]
+    fn select_all_answers_before_the_grid_needs_a_subject_row() {
+        let source = include_str!("record_index.rs");
+        let handler = source
+            .split("let grid_hotkeys =")
+            .nth(1)
+            .and_then(|rest| rest.split("add_event_listener_with_callback").next())
+            .expect("the grid keydown handler");
+        let select_all = handler
+            .find("grid_select_all.with_value(|spec| spec.matches_event(event))")
+            .expect("the select-all arm of the grid handler");
+        let subject_gate = handler
+            .find("let Some(active_index) = current else")
+            .expect("the grid handler's subject gate");
+        assert!(
+            select_all < subject_gate,
+            "the reference answers Ctrl/Cmd+A with no row focused, so select-all must not sit behind the subject gate"
         );
     }
 

@@ -160,6 +160,10 @@ pub fn tab_trap_chord() -> HotkeySpec {
     HotkeySpec::parse("tab, shift+tab")
 }
 
+pub fn board_navigation_chord() -> HotkeySpec {
+    HotkeySpec::parse("ArrowLeft, ArrowRight, ArrowUp, ArrowDown")
+}
+
 pub fn focus_row_at(index: usize) -> bool {
     let Some(document) = web_sys::window().and_then(|window| window.document()) else {
         return false;
@@ -660,5 +664,20 @@ mod tests {
         assert!(spec.matches("Tab", SHIFT));
         assert!(!spec.matches("Tab", CTRL));
         assert!(!spec.matches("Enter", Modifiers::NONE));
+    }
+
+    #[test]
+    fn the_board_navigation_chord_declares_every_arrow_the_card_teaches() {
+        let chord = board_navigation_chord();
+        for key in ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"] {
+            assert!(
+                chord.matches(key, Modifiers::NONE),
+                "{key} is missing from the board chord registry"
+            );
+            assert!(
+                !chord.matches(key, SHIFT),
+                "{key} with a modifier must not navigate the board"
+            );
+        }
     }
 }
