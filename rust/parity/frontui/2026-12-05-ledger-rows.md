@@ -681,6 +681,10 @@ and unknown must not enable it. What was wrong is that the refusal was reported 
 
 ### What the server must emit
 
+The same contract, written to be forwarded to the lane fixing the resolver — with the request my consumer
+sends verbatim, the seven parse rules each naming its own line, the shape→message table, and a curl that
+passes or fails without this lane's bundle: `rust/parity/frontui/merge-gate/consumer-contract-2026-12-06.md`.
+
 Answered per point, with the reference's own measured frames as the target (`PR-*` legs, captures in
 `rust/parity/metadata-op-extra-2026-12-04/`, all read by the census lane):
 
