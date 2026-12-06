@@ -288,6 +288,39 @@ beside a live harness is `-j 1` into this lane's own target dir and the box is a
 edit is committed locally and **not pushed** - `origin/feature/dto-field-parity` stays the foldable,
 proven tip.
 
+## 10. Two corrections to section 9, both measured after it was written
+
+**The disk sentence was wrong.** It read 10.75 GiB free at 12:59:28Z and `df` was re-run rather than
+recalled: 33.6 GiB at 13:02:56Z, 34.0 GiB at 13:03:28Z, 34.2 GiB at 13:05:06Z, with
+`/System/Volumes/Data` at 93% capacity and the same 166 GiB of `/tmp/nudge-target-*` caches still on
+disk (`auth-transport` 61G, `front-ui` 48G, `meta-converge` 31G). About 23 GiB was reclaimed by
+something outside this lane between the first and second reading, so disk pressure is a contributing
+suspicion and not a proven cause of the daemon's `Docker Desktop is unable to start`. The `Docker.raw`
+sparse file was last written at 19:42 local, which is when the VM went down.
+
+**The widening did meet a compiler, and it is green.** The held-back paragraph above describes the state
+at 13:00Z; `a0ab0b9d` (19:55:37 local) carried it into the branch, and the filtered leg was then run
+against a forced rebuild rather than a cached binary:
+
+```
+FORCED_RC=0 elapsed_s=13
+   Compiling nudge-server v0.1.0 (…/.worktrees/dto-field-parity/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.82s
+test result: ok. 123 passed; 0 failed; 0 ignored; 0 measured; 2656 filtered out; finished in 0.12s
+```
+
+`touch` on `selection.rs` forced the crate to recompile, so the verdict belongs to this source and not
+to a leftover binary; `-j 1` into `CARGO_TARGET_DIR=/tmp/nudge-target-dto-field-parity`, `rust/target`
+untouched, no `test-workspace.sh`, no database touched. Log: `/tmp/dt-unit-leg-forced.log`.
+
+What that does and does not settle: it covers the two new `ROOT_FIELDS` rows, the pin whose expected set
+went from `vec!["getRoles"]` to empty at `:19214`, and the `is_validated_root` gate pin at `:19851`. It
+does not settle DT-4's or DT-21's served legs - both need Postgres and the reference - and it is not a
+flip proof for the `:19759` scalar-shape pin. That flip was deliberately not run: `selection.rs` has a
+second writer in this worktree, and a flip-and-revert there could destroy uncommitted work that is not
+mine. The pin's sensitivity is therefore argued from its shape (literal expected nodes, answer resolved
+through `ROOT_TYPE_TEXTS`) and recorded as unflipped in DT-21.
+
 The owed sequence once the VM is back: `docker start infra-db-1 infra-redis-1 twenty-ref` → confirm
 `5432`/`6379`/`3001` → `sh /tmp/dt-boot-3102.sh` → mint the port token
 (`rust/tools/dto-field-parity-token.py --origin http://127.0.0.1:3102`) and re-mint + probe the
