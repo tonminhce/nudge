@@ -154,3 +154,27 @@ sterile case every enforcement row is CEILING with no OPEN. Two facts that test 
 stub may only intercept `mint-port-token.py` (swallowing the module's own `pgrep` guard and `nudge_psql` makes the
 leg look aborted and prints nothing), and the fake mint token must be a decodable JWT because `_rls_run` reads the
 payload to find the acting role.
+
+## rr4 - the first live pass on a tip that carries all three fixes (16:35:40Z, `f3882843`)
+
+`CLEAR polls=18`, port 3114, `EMIT_RC=0`, and the run reproduced RR2's direction on a fixture of a different size:
+
+    PR_LIVE_TOKEN initial=alive minted=yes used=minted verdict=minted_countable reask=299/162 token_fp=6b6e086e58
+    PR_RLS legs_planned=5 census_base/seeded=2/4 marked=2/2 denied=403(PERMISSION_DENIED) control=0 narrow=2/4
+           restore=2/2 preflight_swept_persons=0 preflight_swept_perm=0 preflight_swept_rules=0 perm_write=http=200 rows=1 err=-
+    PR_RLS_MATERIAL live_rows=4 marked_rows=2 rule_rows=2 pred_rows=2 perm_rows=1 has_material=yes
+    PR_RLS_LEGS planned=5 judged=4 unjudged=none reason=ok
+    PR_RLS_PERSISTED obj_perm_read_off=1 ctrl_rules=1 ctrl_preds=1 allow_rules=1 allow_preds=1 sql_err=-
+    PR_RLS_EXCLUDED control=4 narrow=2 served=0/2 live=4
+    PR_RLS_CAUSE=enforcement_answers
+    PR_TALLY rows=120 CLOSED=112 OPEN=5 OPEN-PLANE=0 CEILING=2
+
+Two passes, same verdict: RR2 seeded 1->3 persons, rr4 seeded 2->4, and each excluded everything the control rule
+should (0 of live) and exactly the marked rows for the narrow rule (2 served). `GRAMMAR_RC=0` on the same run.
+
+The live stamp also exposed one wart in fix 1 that the offline test could not: `live_legs` and `rls_legs` each
+called `_ensure_live_token`, and because the second call was handed the FIRST mint's path, its sibling name chained
+(`port-token-pr-pr.json`) and a second sign-in ran. Minting is now memoized per origin for the process, the sibling
+stem is stripped before re-deriving, and `dt-rls-stamp-test.py` proves both halves - `MEMO probes=2 mints=1
+paths=['dt-rls-fake-token-probe-pr.json', ...]` alongside `DISTINCT_FP=4` (which needed the fake mint's payload to
+vary per scenario, not on a counter the scenarios reset).

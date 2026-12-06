@@ -1531,6 +1531,9 @@ def core_breadth_legs():
 
 
 ROOT_PROBE = 'query{__schema{mutationType{fields{name}} queryType{fields{name}}}}'
+# One mint per origin per process: `live_legs` and `rls_legs` both need a token, and without this the second
+# caller re-mints and names its sibling off the FIRST sibling, so a run leaves `port-token-pr-pr.json` behind.
+_LEG_MINTED_TOKENS = {}
 
 
 def _root_counts(origin, token):
@@ -1580,6 +1583,14 @@ def _ensure_live_token(origin, token_file):
         handed_alive = counts[0] is not None
         if handed_alive:
             stamp["reused"] = f"{counts[0]}/{counts[1]}"
+    minted_once = _LEG_MINTED_TOKENS.get(origin)
+    if minted_once and Path(minted_once).exists():
+        stamp.update(initial="alive", minted="yes", used="minted", token_file=minted_once,
+                     verdict="reuses_this_runs_own_mint",
+                     token_fp=hashlib.sha256(str(json.load(open(minted_once, encoding="utf8")).get("token"))
+                                             .encode()).hexdigest()[:10])
+        print("PR_LIVE_TOKEN " + " ".join(f"{k}={v}" for k, v in stamp.items()), file=sys.stderr)
+        return minted_once
     creds_path = Path(__import__("os").environ.get("NUDGE_PARITY_CREDS", "/tmp/nudge-parity-creds.json"))
     if not creds_path.exists():
         stamp.update(minted="no", verdict="cannot_mint_no_creds",
@@ -1589,7 +1600,8 @@ def _ensure_live_token(origin, token_file):
                             if handed_alive else " and no live handed token exists to fall back on"))
         print("PR_LIVE_TOKEN " + " ".join(f"{k}={v}" for k, v in stamp.items()), file=sys.stderr)
         return token_file
-    out = mine.with_name(mine.stem + "-pr" + mine.suffix)
+    stem = mine.stem[:-3] if mine.stem.endswith("-pr") else mine.stem
+    out = mine.with_name(stem + "-pr" + mine.suffix)
     if out.exists():
         out.unlink()
     # The PORT token comes from mint-port-token.py (signIn -> getAuthTokensFromLoginToken against the running
@@ -1617,6 +1629,8 @@ def _ensure_live_token(origin, token_file):
                     if not minted else "")
     if not stamp.get("why"):
         stamp.pop("why", None)
+    if mint_ok:
+        _LEG_MINTED_TOKENS[origin] = str(out)
     print("PR_LIVE_TOKEN " + " ".join(f"{k}={v}" for k, v in stamp.items()), file=sys.stderr)
     return str(out) if mint_ok else token_file
 

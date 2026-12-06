@@ -1,0 +1,42 @@
+LOADED=True rls_run=True
+## setup_refused
+   PR_LIVE_TOKEN initial=alive minted=yes reused=299/162 used=minted verdict=minted_countable reask=299/162 token_file=/tmp/dt-rls-fake-token-setup_refused-pr.json token_fp=ff9555cb5c
+   PR_RLS_MATERIAL live_rows=3 marked_rows=2 rule_rows=2 pred_rows=2 perm_rows=0 has_material=yes
+   PR_RLS_LEGS planned=5 judged=0 unjudged=deny/control/narrow/restore reason=setup_not_landed
+   PR_RLS legs_planned=5 census_base/seeded=1/3 marked=2/2 denied=200(-) control=3 narrow=3/3 restore=1/1 rule_sql=1 pred_sql=1 preflight_swept_persons=0 preflight_swept_perm=0 preflight_swept_rules=0 ta
+   PR_RLS_PERSISTED obj_perm_read_off=0 ctrl_rules=1 ctrl_preds=1 allow_rules=1 allow_preds=1 sql_err=-
+   PR_RLS_EXCLUDED control=0 narrow=0 served=3/3 live=3
+   PR_RLS_CAUSE=setup_write_did_not_persist:object read-off row
+   states={'deny': 'CEILING', 'narrow': 'CEILING', 'control': 'CEILING', 'restore': 'CEILING', 'predicate-echo': 'CEILING', 'setup-refused': 'OPEN'}
+   WANT=setup_write_did_not_persist -> OK
+## no_material
+   PR_LIVE_TOKEN initial=alive minted=yes reused=299/162 used=minted verdict=minted_countable reask=299/162 token_file=/tmp/dt-rls-fake-token-no_material-pr.json token_fp=c88e2e436f
+   PR_RLS_MATERIAL live_rows=1 marked_rows=0 rule_rows=- pred_rows=- perm_rows=- has_material=no
+   PR_RLS_LEGS planned=5 judged=0 unjudged=deny/control/narrow/restore reason=no_material
+   PR_RLS_CAUSE=nothing_to_measure
+   states={'deny': 'CEILING', 'narrow': 'CEILING', 'control': 'CEILING', 'restore': 'CEILING', 'predicate-echo': 'CEILING'}
+   WANT=nothing_to_measure -> OK
+## runtime_admits
+   PR_LIVE_TOKEN initial=alive minted=yes reused=299/162 used=minted verdict=minted_countable reask=299/162 token_file=/tmp/dt-rls-fake-token-runtime_admits-pr.json token_fp=1d8aad3b02
+   PR_RLS_MATERIAL live_rows=3 marked_rows=2 rule_rows=2 pred_rows=2 perm_rows=1 has_material=yes
+   PR_RLS_LEGS planned=5 judged=4 unjudged=none reason=ok
+   PR_RLS legs_planned=5 census_base/seeded=1/3 marked=2/2 denied=200(-) control=3 narrow=3/3 restore=1/1 rule_sql=1 pred_sql=1 preflight_swept_persons=0 preflight_swept_perm=0 preflight_swept_rules=0 ta
+   PR_RLS_PERSISTED obj_perm_read_off=1 ctrl_rules=1 ctrl_preds=1 allow_rules=1 allow_preds=1 sql_err=-
+   PR_RLS_EXCLUDED control=0 narrow=0 served=3/3 live=3
+   PR_RLS_CAUSE=runtime_admits_what_the_rule_excludes
+   states={'deny': 'OPEN', 'narrow': 'OPEN', 'control': 'OPEN', 'restore': 'CLOSED', 'predicate-echo': 'CEILING', 'setup-refused': 'CLOSED'}
+   WANT=runtime_admits_what_the_rule_excludes -> OK
+## enforcement_ok
+   PR_LIVE_TOKEN initial=alive minted=yes reused=299/162 used=minted verdict=minted_countable reask=299/162 token_file=/tmp/dt-rls-fake-token-enforcement_ok-pr.json token_fp=f37722f9cc
+   PR_RLS_MATERIAL live_rows=3 marked_rows=2 rule_rows=2 pred_rows=2 perm_rows=1 has_material=yes
+   PR_RLS_LEGS planned=5 judged=4 unjudged=none reason=ok
+   PR_RLS legs_planned=5 census_base/seeded=1/3 marked=2/2 denied=403(PERMISSION_DENIED) control=0 narrow=2/3 restore=1/1 rule_sql=1 pred_sql=1 preflight_swept_persons=0 preflight_swept_perm=0 preflight_
+   PR_RLS_PERSISTED obj_perm_read_off=1 ctrl_rules=1 ctrl_preds=1 allow_rules=1 allow_preds=1 sql_err=-
+   PR_RLS_EXCLUDED control=3 narrow=1 served=0/2 live=3
+   PR_RLS_CAUSE=enforcement_answers
+   states={'deny': 'CLOSED', 'narrow': 'CLOSED', 'control': 'CLOSED', 'restore': 'CLOSED', 'predicate-echo': 'CEILING', 'setup-refused': 'CLOSED'}
+   WANT=enforcement_answers -> OK
+DISTINCT_CAUSES=4
+ALL=['setup_write_did_not_persist', 'nothing_to_measure', 'runtime_admits_what_the_rule_excludes', 'enforcement_answers']
+TOKEN_LINES=4 MINTED_YES=4 USED_MINTED=4 DISTINCT_FP=4
+MEMO probes=2 mints=1 paths=['dt-rls-fake-token-probe-pr.json', 'dt-rls-fake-token-probe-pr.json']

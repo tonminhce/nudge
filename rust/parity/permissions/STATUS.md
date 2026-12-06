@@ -134,3 +134,19 @@ Remaining open in the tier (unchanged by RR2, all of them shape rows, not enforc
 (`ROOT_FIELDS` descent - meta-converge's file), PR-106/PR-120/PR-121 (unknown-type message family), PR-118
 (OPEN-WORDING), plus PR-99 and PR-115 as CEILINGS. Two drifts to expect in the batch's own write, both cosmetic:
 the renderer labels the two-sided cells since `65f82177`, and its row order is not numeric.
+
+## 2026-12-06 16:35Z - rr4 reproduces on a tip with all three fixes, and the double mint is gone
+
+`RUN_TAG=rr4` on `f3882843` stamped `minted=yes used=minted verdict=minted_countable token_fp=6b6e086e58`,
+`PR_RLS_MATERIAL live_rows=4 marked_rows=2 rule_rows=2 pred_rows=2 perm_rows=1 has_material=yes`,
+`PR_RLS_LEGS planned=5 judged=4 unjudged=none reason=ok`, `PR_RLS_EXCLUDED control=4 narrow=2 served=0/2 live=4`,
+`PR_RLS_CAUSE=enforcement_answers`, `PR_TALLY rows=120 CLOSED=112 OPEN=5 CEILING=2`, `GRAMMAR_RC=0`. PR-86/87/88/89/90/122
+CLOSED again on a bigger fixture (seeded 2->4 persons vs RR2's 1->3), so the reading is not one run's accident.
+
+Also measured: BM126's refusal was timing, not a defect - its PR leg ran `16:16:46Z-16:17:12Z` on `TIP=9eabae2e`
+and printed the pre-fix `perm_write rows=0 err=Cannot query field "id"...`, while `fe19bc61` reached main at
+16:17:34Z. `grep -c PR_RLS_PERSISTED /tmp/measure-ledger-bm126.log` = 0.
+
+Open item handed to the fold: the live stamp showed both `live_legs` and `rls_legs` minting (sibling name chained to
+`-pr-pr.json`). Fixed by memoizing one mint per origin per process and stripping the `-pr` stem before re-deriving;
+`dt-rls-stamp-test.py` now carries a `MEMO probes=2 mints=1` case for it.

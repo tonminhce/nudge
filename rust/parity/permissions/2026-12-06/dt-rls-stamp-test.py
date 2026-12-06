@@ -54,7 +54,7 @@ def fake_run(cmd, **kw):
         # The leg decodes the JWT body to find the acting role, so the fake has to be a payload it can read -
         # a placeholder string fails inside `_rls_run` and the scenario collapses into PR_RLS_RUN_FAILED.
         body = base64.b64encode(json.dumps({"workspaceId": "WS1", "role": "MEMUSER",
-                                            "mint": len(MINTS)}).encode()).decode().rstrip("=")
+                                            "mint": str(cmd[-1])}).encode()).decode().rstrip("=")
         open(str(cmd[-1]), "w").write(json.dumps({"token": "eyJhbGciOiJIUzI1NiJ9.%s.sig" % body}))
         return _Rc()
     return _REAL_RUN(cmd, **kw)
@@ -162,6 +162,10 @@ for scenario, want in (("setup_refused", "setup_write_did_not_persist"),
                        ("no_material", "nothing_to_measure"),
                        ("runtime_admits", "runtime_admits_what_the_rule_excludes"),
                        ("enforcement_ok", "enforcement_answers")):
+    # Each scenario starts from no mint at all, so the fingerprints below prove per-mint identity, not that the
+    # process happened to cache one token across four runs (that cache has its own probe further down).
+    ns["_LEG_MINTED_TOKENS"].clear()
+    MINTS.clear()
     import base64
     tok = "eyJhbGciOiJIUzI1NiJ9." + base64.b64encode(
         json.dumps({"workspaceId": "WS1"}).encode()).decode().rstrip("=") + ".sig"
@@ -210,3 +214,19 @@ print("TOKEN_LINES=%s MINTED_YES=%s USED_MINTED=%s DISTINCT_FP=%s" % (
     len({re.search(r"token_fp=([0-9a-f]+)", l).group(1) for l in toks if re.search(r"token_fp=([0-9a-f]+)", l)})))
 assert len(toks) == 4 and all(" minted=yes " in l and " used=minted " in l for l in toks), toks
 assert len({re.search(r"token_fp=([0-9a-f]+)", l).group(1) for l in toks if "token_fp=" in l}) == 4, toks
+
+# One mint per origin per run, and no sibling-name chaining: live_legs and rls_legs both ask, and before this
+# guard the second call minted again and named its file after the FIRST sibling (`port-token-pr-pr.json`).
+ns["_LEG_MINTED_TOKENS"].clear()
+MINTS.clear()
+probe_tok = "/tmp/dt-rls-fake-token-probe.json"
+open(probe_tok, "w").write(json.dumps({"token": "eyJhbGciOiJIUzI1NiJ9.probe.sig"}))
+err = io.StringIO()
+with contextlib.redirect_stderr(err):
+    first = ns["_ensure_live_token"]("http://127.0.0.1:1", probe_tok)
+    second = ns["_ensure_live_token"]("http://127.0.0.1:1", first)
+pl = [l for l in err.getvalue().splitlines() if l.startswith("PR_LIVE_TOKEN")]
+print("MEMO probes=%s mints=%s paths=%s" % (len(pl), len(MINTS), [first.split("/")[-1], second.split("/")[-1]]))
+assert len(MINTS) == 1, ("the second call minted again: %s" % MINTS)
+assert first == second and first.endswith("-pr.json") and "-pr-pr" not in first, (first, second)
+assert "reuses_this_runs_own_mint" in pl[-1], pl
