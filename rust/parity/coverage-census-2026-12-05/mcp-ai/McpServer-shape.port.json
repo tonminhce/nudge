@@ -1,31 +1,9 @@
 {
  "data": {
   "__type": {
-   "name": "McpServer",
-   "kind": "OBJECT",
    "fields": [
     {
-     "name": "applicationId",
-     "type": null
-    },
-    {
-     "name": "connectionProviderId",
-     "type": null
-    },
-    {
-     "name": "createdAt",
-     "type": null
-    },
-    {
      "name": "id",
-     "type": null
-    },
-    {
-     "name": "isActive",
-     "type": null
-    },
-    {
-     "name": "label",
      "type": null
     },
     {
@@ -33,11 +11,38 @@
      "type": null
     },
     {
+     "name": "label",
+     "type": null
+    },
+    {
+     "name": "url",
+     "type": null
+    },
+    {
+     "name": "connectionProviderId",
+     "type": null
+    },
+    {
      "name": "signInScope",
      "type": null
     },
     {
+     "name": "isActive",
+     "type": null
+    },
+    {
      "name": "tools",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "LIST",
+       "name": null
+      }
+     }
+    },
+    {
+     "name": "toolsSyncedAt",
      "type": null
     },
     {
@@ -45,18 +50,20 @@
      "type": null
     },
     {
-     "name": "toolsSyncedAt",
+     "name": "applicationId",
+     "type": null
+    },
+    {
+     "name": "createdAt",
      "type": null
     },
     {
      "name": "updatedAt",
      "type": null
-    },
-    {
-     "name": "url",
-     "type": null
     }
-   ]
+   ],
+   "kind": "OBJECT",
+   "name": "McpServer"
   }
  }
 }
