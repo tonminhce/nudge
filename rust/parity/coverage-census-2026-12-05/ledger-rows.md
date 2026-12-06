@@ -1148,6 +1148,14 @@ their own header (`CC-18`, `CC-24` read 4 cells against a 5-column header). `LED
 so the counts are the assertion and the list is a sample. Those spans are `CC-*`/`FU-*` rows owned by
 the front-ui and meta-converge lanes and the file belongs to the coordinator, so this lane files the count and does not
 edit them; the stamp makes the count reappear on every batch instead of living only in this paragraph.
+`rust/tools/batch/publish.sh` now splits that stamp by owner: the row-ledger line is a publish gate - a non-zero
+`bad_state`, `bad_cells` or `dups` for `ledger-rows.md` means this batch wrote rows the tally cannot count and it
+aborts - and the `rust/UI_PARITY.md` line is echoed as `LEDGER_GRAMMAR_PUBLISHED` and only warns, because a rule
+this batch cannot satisfy by editing its own files would just starve the fleet. Proved on doctored logs, not on
+reasoning: the real log passes with both lines printed; a copy with the ledger's `bad_cells=0` rewritten to `3`
+exits 1 naming `bad_state=0 bad_cells=3 dups=0`; a copy with the stamps stripped prints both absence WARNs and
+exits 0. The absence WARN is assigned to a variable rather than hung off `grep | tail | sed`, whose pipeline exits 0
+even when nothing matched, so a `|| echo` fallback there would never fire.
 
 ---
 

@@ -66,6 +66,33 @@ done
 grep -E '^(KS|MO|PR)_BLOCK_(UNMARKED|EMPTY|LEDGER_MISSING)=1' "$MEASURE_LOG" && \
   echo "WARN: a row-family region was not written (marker pair or empty emitter output) - the published rows for that family are a paste, not a measurement"
 rf_unwritten=$(grep -cE '^(KS|MO|PR)_BLOCK_(UNMARKED|EMPTY|LEDGER_MISSING)=1' "$MEASURE_LOG")
+# The grammar leg is split by owner. Offenders in the ROW LEDGER are this batch's own defect: a row inside a
+# machine-written region whose state cell is prose is counted as neither open nor closed, so the published tally
+# under-reports while the row still prints - decisive here. Offenders in `rust/UI_PARITY.md` belong to other
+# lanes' `CC-*`/`FU-*` spans and are reported, never gated, because a rule the batch cannot satisfy by editing
+# its own files just starves the fleet. Measured on this tree: ledger `bad_state=0 bad_cells=0 dups=0`,
+# published file `bad_state=17 bad_cells=6 dups=4`.
+lg_own=$(grep -E '^LEDGER_GRAMMAR\|file=[^|]*ledger-rows\.md\|' "$MEASURE_LOG" | tail -1)
+if [ -z "$lg_own" ]; then
+  echo "WARN: no LEDGER_GRAMMAR stamp for the row ledger - the leg did not run, so nothing proves the tally sees these rows"
+else
+  printf 'LEDGER_GRAMMAR_OWN=%s\n' "$lg_own"
+  lg_state=$(printf '%s' "$lg_own" | sed -nE 's/.*bad_state=([0-9]+).*/\1/p')
+  lg_cells=$(printf '%s' "$lg_own" | sed -nE 's/.*bad_cells=([0-9]+).*/\1/p')
+  lg_dups=$(printf '%s' "$lg_own" | sed -nE 's/.*dups=([0-9]+).*/\1/p')
+  if [ "${lg_state:-0}" != 0 ] || [ "${lg_cells:-0}" != 0 ] || [ "${lg_dups:-0}" != 0 ]; then
+    echo "ABORT: the row ledger has uncountable rows (bad_state=$lg_state bad_cells=$lg_cells dups=$lg_dups) - rows inside a machine-written region that the published tally cannot see. Publishing nothing."
+    exit 1
+  fi
+fi
+# Assigned, not piped: `grep | tail | sed` exits 0 when grep matched nothing, so a `|| echo` fallback on that
+# pipeline can never fire and the absence would read as a clean line.
+lg_pub=$(grep -E '^LEDGER_GRAMMAR\|file=[^|]*UI_PARITY\.md\|' "$MEASURE_LOG" | tail -1)
+if [ -n "$lg_pub" ]; then
+  echo "LEDGER_GRAMMAR_PUBLISHED=$lg_pub"
+else
+  echo "WARN: no LEDGER_GRAMMAR stamp for rust/UI_PARITY.md - the published file's row grammar was never measured"
+fi
 # closed_to_ceiling: rows the published ledger scores CLOSED that this run could not ASK (no booted port, capture
 # absent). Not a code verdict - but a batch where the number is large published a ledger that quietly lost readings.
 # Measured before the deferral existed: an offline-only PR pass rewrote 22 live-resolved CLOSED rows to CEILING with
