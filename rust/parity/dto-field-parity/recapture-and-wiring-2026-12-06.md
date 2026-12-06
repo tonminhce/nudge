@@ -238,3 +238,59 @@ Still owed after this section: the port half of the same questions (boot the reb
 `rust/tools/dto-field-parity-token.py`, `/tmp/dt-remeasure.py` — its `pinLegs` block now asks all six
 reference legs above against the running port), and the filtered unit-leg verdict for the tree as it
 now stands.
+
+## 9. The docker VM died mid-leg — what it blocks, what it does not (12:42:39Z onward)
+
+Evidence, captured in `/tmp/dt-docker-recovery.log`: `docker ps -a` answers `Error response from daemon:
+Docker Desktop is unable to start`, `docker info` gets HTTP 500 on the socket, and the listeners on
+`5432` (infra-db-1), `6379` (infra-redis-1) and `3001` (twenty-ref) are all zero while the
+`com.docker.backend` processes stay alive — the app is up, its VM is not. The AGENTS.md recovery
+`docker start infra-db-1 infra-redis-1 twenty-ref` returns rc 1 for each name because it needs a daemon
+that answers, and `open -a Docker` did not restore one within ten minutes. Bringing the VM back means
+restarting `com.docker.backend`, which is the coordinator's call, not a lane's: gate BM040 is running
+against that same Postgres.
+
+What the outage costs this lane:
+
+- every served read is dead. The lane server (`:3078`, pid 44336, this branch's binary) is still bound,
+  but `/tmp/dt-probe-3078.py` shows all six legs - including the pure `__type(name:"Mutation")`
+  introspection - answering `INTERNAL_SERVER_ERROR` / `pool timed out while waiting for an open
+  connection`. So the port half of DT-4 and DT-21 is uncapturable, both rows stay OPEN, and DT-21's
+  19:52 `DT21_EQUAL=8/8` reading stays quoted as uncaptured rather than becoming a closure.
+- a cold boot on a fresh lane port fails the same way (`/tmp/dt-server-3102.log`), so `nudge_ui_parity`
+  is unreachable too. The port variable name is settled meanwhile: it is `NODE_PORT`, read by
+  `nudge_core::Config::from_env` at `rust/crates/core/src/config.rs:75` - the server crate never sees
+  that literal, which is why a server-crate grep for it comes up empty.
+- the reference half exists only as the tables in §8. `reference-two-sided-2026-12-06.json` went with
+  the stray dead-token artifact that was deleted earlier, so it must be re-captured once :3001 answers,
+  before DT-4 or DT-21 can cite an artifact rather than a note.
+
+Not this lane's, but the coordinator should know: gate BM040's harness (`test-workspace.sh` pids
+27409/34110, `cargo test --workspace` pid 34109) is executing against a Postgres that no longer
+answers. Any red it prints is an environment event under the stamp rule, not a code verdict.
+
+What got finished without it, all pure-python over source - no build, no database, every flip on a
+`/tmp` copy:
+
+- DT-1's cell re-keyed to **477 of 477**, counted by the differ's own `parse_port_metadata()` (469 on
+  `origin/main`), with the bite proof `RTT 477 -> 476` when one tuple is deleted.
+- DT-24 filed and closed: the table scanner was comment-blind, this lane's own DT-4 comment became the
+  phantom op `zzzBogusDt4` (`ops` 477 -> 478), and the fix reads `477` again while leaving all nine table
+  counts identical on the three comment-free trees. Evidence in
+  `rust/parity/dto-field-parity/parser-comment-blindness-2026-12-06.md`.
+- the rows file's header corrected: `ledger-open-rows.py` **does** score this file when passed as its
+  argument (`scored_rows=24 open_rows=10`) - the sentence that said otherwise was wrong.
+
+Held back deliberately: the uncommitted `selection.rs` widening (`getRoles`/`webhooks` tabled at
+`:4502`/`:4563`, the `roots the router never sends through validate` set emptied at `:19214`, the new
+`is_validated_root` assertion at `:19851`). It has not met a compiler; the only build shape allowed
+beside a live harness is `-j 1` into this lane's own target dir and the box is at ~91 MiB free, so the
+edit is committed locally and **not pushed** - `origin/feature/dto-field-parity` stays the foldable,
+proven tip.
+
+The owed sequence once the VM is back: `docker start infra-db-1 infra-redis-1 twenty-ref` → confirm
+`5432`/`6379`/`3001` → `sh /tmp/dt-boot-3102.sh` → mint the port token
+(`rust/tools/dto-field-parity-token.py --origin http://127.0.0.1:3102`) and re-mint + probe the
+reference token → `PORT_ORIGIN=http://127.0.0.1:3102 /tmp/dt-remeasure.py` → filtered
+`cargo test -p nudge-server metadata::api::selection::tests` at `-j 1` → then DT-4 and DT-21 can be
+restated, and the reference artifact re-captured rather than transcribed.

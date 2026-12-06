@@ -499,22 +499,28 @@ def split_top_level(body, openers="(["):
     return items
 
 
+def skip_line_comment(text, index):
+    """Return the offset just past a `//` comment, or -1 when text[index:] is not one."""
+    if text[index: index + 2] != "//":
+        return -1
+    newline = text.find("\n", index)
+    return len(text) if newline < 0 else newline + 1
+
+
 def tuples_at_depth(body, want_depth, text_start_line, source_text):
     """Return [(payload, line)] for parenthesised groups at the given bracket depth."""
-    out, depth, start, in_str, esc = [], 0, None, False, False
+    out, depth, start, offset = [], 0, None, 0
     body_index = source_text.index(body)
-    for offset, ch in enumerate(body):
-        if in_str:
-            if esc:
-                esc = False
-            elif ch == "\\":
-                esc = True
-            elif ch == '"':
-                in_str = False
+    while offset < len(body):
+        past = skip_line_comment(body, offset)
+        if past >= 0:
+            offset = past
             continue
-        if ch == '"':
-            in_str = True
+        literal, nxt = scan_rust_strings(body, offset)
+        if literal is not None:
+            offset = nxt
             continue
+        ch = body[offset]
         if ch in "([":
             depth += 1
             if ch == "(" and depth == want_depth:
@@ -525,6 +531,7 @@ def tuples_at_depth(body, want_depth, text_start_line, source_text):
                 out.append((body[start + 1: offset], line))
                 start = None
             depth -= 1
+        offset += 1
     return out
 
 
@@ -563,6 +570,10 @@ def paren_tuples(text):
     """Return [(payload, char_offset)] for the top-level parenthesised groups in text."""
     out, depth, opened, index = [], 0, None, 0
     while index < len(text):
+        past = skip_line_comment(text, index)
+        if past >= 0:
+            index = past
+            continue
         if text[index] == '"':
             index = scan_rust_strings(text, index)[1]
             continue

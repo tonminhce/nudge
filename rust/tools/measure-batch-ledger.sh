@@ -501,5 +501,17 @@ cd "$WORKTREE" || { say "WORKTREE_CD_FAILED=1"; exit 1; }
 SYNC_UI_PARITY=${SYNC_UI_PARITY:-0} NUDGE_PORT=$MEAS_PORT RUN_LABEL=$RUN_LABEL \
   sh rust/tools/differ-fidelity-run.sh >> "$LOG" 2>&1
 say "MEASURE_RC=$?"
+
+# The DTO tier asserts a property of the row this batch just published rather than re-measuring the
+# plane: the root leg re-derives compute_coverage's pairing from the tracked halves and the working
+# tree, so a removed ROOT_TYPE_TEXTS edge goes red under a row that still claims 100%. rc 1 = the
+# tie-out broke, rc 2 = an input is unusable (a missing or hollow half), never a code verdict.
+python3 rust/tools/dto-field-parity-rootleg.py \
+  --out "rust/parity/dto-field-parity/root-leg-batch-$RUN_LABEL.json" >> "$LOG" 2>&1
+say "DTO_ROOTLEG_RC=$?"
+python3 rust/tools/dto-field-parity-typelayer.py \
+  --out "rust/parity/dto-field-parity/type-layer-batch-$RUN_LABEL.json" >> "$LOG" 2>&1
+say "DTO_TYPELAYER_RC=$?"
+
 say "SEEDED_MEASURE_DONE=1"
 say "END=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
