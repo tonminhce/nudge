@@ -2,7 +2,7 @@
  "_frame_keys": [
   "data"
  ],
- "capturedAt": "2026-12-06T13:53:44Z",
+ "capturedAt": "2026-12-06T14:19:50Z",
  "mcp_mutation_roots": [
   "createMcpServer",
   "deleteMcpServer",
