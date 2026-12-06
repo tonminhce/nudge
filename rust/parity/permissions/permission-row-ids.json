@@ -6,6 +6,8 @@
   "core-breadth|vartype-metadata-input-metadata": 106,
   "core-breadth|vartype-nonsense-core": 103,
   "core-breadth|vartype-nonsense-metadata": 104,
+  "frames|refusal-suggestion-suffix": 118,
+  "frames|unknown-type-rule-never-runs": 117,
   "legs-record-permissions-contract.txt|at-limit-100|core": 3,
   "legs-record-permissions-contract.txt|at-limit-100|metadata": 2,
   "legs-record-permissions-contract.txt|duplicate-target|core": 5,

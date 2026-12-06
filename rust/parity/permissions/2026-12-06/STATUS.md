@@ -244,3 +244,67 @@ Spot-checked the published file's anchors rather than trusting them: `selection.
 `const ROOT_FIELDS: &[(&str, &str)] = &[` and `:13795` is `pub fn is_validated_root(field: &str)` — both
 correct on this tip, and no row still cites the stale `:4323`.
 
+## Parked at 13:15Z — the block is tidied, the fix is still unbuilt
+
+The coordinator asked for a pause, so this section records the state rather than starting another measurement.
+
+**What the fix's status actually is.** `stat -f %m` on `/tmp/nudge-target-permissions-parity/debug/nudge-server`
+is `19:27:23` local (12:27:23Z) and `c93bb917` is authored `19:45:41` (12:45:41Z): **the binary predates the
+fix by 18 minutes, so `c93bb917` has never been compiled.** Every capture in this window — including
+`legs-pr-frames.txt` at 12:38:36Z — is a PRE-fix reading, which is what the OPEN rows claim, and the tracked
+files are byte-clean against HEAD so nothing post-fix overwrote them. Two servers were still listening on the
+lane's own ports running that old binary (`:3074` pid 26340, `:3112` pid 26605), and the detached driver
+(pid 70564) was still alive even though its wrapper had reported exit 0 hours earlier; all three stopped by
+PID. The lane holds no port and no builder now (`pgrep -x cargo` for this target dir is empty).
+
+**Counted what the four-side artifact settles** (needs no server, so it landed during the outage). The two
+properties are now rows in their own right, emitted from `legs-pr-frames.txt` by `frame_plane_legs()` wired
+into the emitter's `main()`:
+
+* `PR-117` OPEN — **26 legs across both planes differ from the reference by exactly one validation message,
+  the `Unknown type "<X>".` the variable-type rule would emit, and nothing else** (metadata 5, core 21), over
+  the named types DefinitelyNotAType123, ObjectRecordFilterInput, RecordTargetInput,
+  UpsertRowLevelPermissionRulesInput, WorkspaceWhereInpu, WorkspaceWhereInput. This is the counted version of
+  "one rule site accounts for the family", and it is the row that flips CLOSED on the live re-capture.
+* `PR-118` OPEN-WORDING — 1 leg (`metadata/unvalidated-views`) where the port answers the same refusal stem
+  and drops only the `Did you mean …?` suffix. `roles-root` shows the reference suggesting where the port
+  prints no message at all, so it stays inside the validator family rather than this one.
+
+Region now `ROWS=116` (`TALLY CEILING=40 CLOSED=52 OPEN=10 OPEN-PLANE=13 OPEN-WORDING=1`), grammar
+`inside_rows=116 bad_state=0 bad_cells=0 dups=0`, `violations=0`.
+
+**Two traps closed in the driver, which is now tracked** at `rust/parity/permissions/2026-12-06/verify-fix.sh`
+(was `/tmp/pr-verify-and-capture.sh`, so it died with the scratch dir): a non-zero `BUILD_RC` aborts with rc 5
+instead of falling through to `boot-port.sh`, and a new stamp `BINARY_CONTAINS_FIX=` compares the binary epoch
+against `c93bb917`'s and aborts when the binary is older. Without those two, a failed build boots the
+pre-fix binary and the whole re-capture reads as post-fix — the exact false verdict this section exists to
+prevent.
+
+**A published anchor pointed outside the repo.** `rust/UI_PARITY.md` and the census `ledger-rows.md` each cite
+`rust/parity/permissions/unvalidated-roots.json` while the file existed only in this worktree (untracked). It
+is tracked now; before this commit a fold that spliced those rows published an anchor to a path the
+repository does not have.
+
+**Environment reading at park time, for the record:** at 13:12:30Z `docker info` still failed
+(socket `500`/`EOF`) and `:5432`, `:6379`, `:3001` had no listener; at 13:14:48Z the daemon was back
+(`twenty-ref` Up 48s, `infra-db-1` Up 45s health `starting`, `infra-redis-1` Up 43s, all three ports answered
+by the docker forwarder pid 81733) and disk read `avail_gib=100` after the coordinator's reclaim. A
+`gate-batch.sh BM04` leg started at 13:14:33Z, so the build window was not open when the lane parked.
+The 51 minutes between those two probes are also why the first BM04 attempt ran with no database: per
+AGENTS.md its harness leg is an environment event, not a code verdict.
+
+**To resume**, in this order, only when `gate-batch`/`test-workspace` are both absent, the live marker file is
+gone, and `:5432`/`:3001` answer:
+
+```sh
+LANE_PORT=3112 bash rust/parity/permissions/2026-12-06/verify-fix.sh   # build → boot → capture → pins → 2 flips → re-score
+```
+
+Expected, stated in advance: `PR-117` CLOSED, the 13 `OPEN-PLANE` rows and `PR-103`/`-104`/`-105`/`-107`
+CLOSED, `PR-106`/`PR-118` at OPEN-WORDING, and the pins red under both flips. If any `OPEN-PLANE` row still
+reads `errors=1` there, the fix did not reach that plane — a code verdict, not a capture miss.
+
+**Push state:** `feature/permissions-parity` still has no remote ref, deliberately — its tip contains the
+unrun `.rs` fix. The tree is backed up forward-only to `origin/feature/permissions-parity-wip` so it survives
+session death without becoming foldable.
+

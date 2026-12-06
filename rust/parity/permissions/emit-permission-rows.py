@@ -520,6 +520,10 @@ def main():
     # Offline-safe: it scores a tracked capture, so the region grows by the same rows whether or not a port is
     # booted, and a batch that loses its port does not silently lose the breadth finding.
     rows.extend(core_breadth_legs())
+    # Offline-safe: scores the tracked four-side window (`legs-pr-frames.txt`), which is the only artifact in
+    # this block that compares message SETS rather than error counts. Aggregated to two property rows because
+    # 48 legs x 2 planes would score one validator defect 96 times.
+    rows.extend(frame_plane_legs())
     # Offline-safe too: it scores two tracked captures (the four-side reflection window and the rls shape
     # window), so the label-set family is present whether or not a port is booted. The captures are what need a
     # live server, not the rows.
@@ -1170,6 +1174,127 @@ def rls_reflection_legs():
 CORE_BREADTH = SRC / "legs-core-validation-breadth.txt"
 # `"message":"..."` inside the printed frame, with the JSON escapes kept so the unescape below is total.
 MSG_BODY_RE = re.compile(r'"message"\s*:\s*"((?:[^"\\]|\\.)*)"')
+
+
+PR_FRAMES = SRC / "legs-pr-frames.txt"
+# One line per side per leg, four sides per leg: `RAW side=ref/metadata leg=x http=200 bytes=213 errors=1
+# codes=[GRAPHQL_VALIDATION_FAILED] msgs=[...]`. The message array is captured whole, so a comparison of the
+# message SETS is decisive where an error COUNT is not - the two frames this block argues about both report
+# `errors=1`, and only the messages say which rule ran.
+FRAME_LINE = re.compile(r"^RAW side=(\w+)/(\w+) leg=(\S+) http=(\d+) bytes=(\d+) errors=(\d+) "
+                        r"codes=(\[[^\]]*\])(.*)$")
+FRAME_MSGS = re.compile(r"msgs=(\[.*?\])(?:\s|$)")
+FRAME_RCOUNT = re.compile(r"\brcount=(\d+)")
+
+
+def frame_planes():
+    """`{leg: {(side, plane): frame}}` from the four-sided artifact, or None when it is not in the tree."""
+    if not PR_FRAMES.exists():
+        return None
+    out = {}
+    for line in PR_FRAMES.read_text(encoding="utf8", errors="replace").splitlines():
+        m = FRAME_LINE.match(line.strip())
+        if not m:
+            continue
+        side, plane, leg, http, _byt, errs, codes, rest = m.groups()
+        mm = FRAME_MSGS.search(rest)
+        rc = FRAME_RCOUNT.search(rest)
+        try:
+            msgs = json.loads(mm.group(1)) if mm else None
+        except ValueError:
+            msgs = None
+        out.setdefault(leg, {})[(side, plane)] = {
+            "http": http, "errs": int(errs), "codes": codes, "msgs": msgs,
+            "rcount": rc.group(1) if rc else None,
+        }
+    return out
+
+
+def frame_plane_legs():
+    """Two property rows over the four-sided window: the missing-unknown-type family, and the refusal wording.
+
+    These are the only two claims the artifact settles for every leg at once, which is why they are aggregated
+    rather than emitted per leg: 48 legs x 2 planes would double the region and score the same defect 96 times.
+    An instrument asserts a property, so each row states the count it measured and the legs that broke it, and
+    both flip CLOSED on their own evidence rather than on a snapshot of the tree.
+    """
+    frames = frame_planes()
+    if frames is None:
+        return [{"key": "frames|capture-missing", "state": "CEILING",
+                 "note": "`legs-pr-frames.txt` is not in the tree, so the four-sided window this block argues "
+                         "from was never captured and neither property below is decidable",
+                 "reference": "—", "port": "—", "anchor": "rust/parity/permissions/capture-pr-frames.py"}]
+    rel = PR_FRAMES.relative_to(REPO)
+
+    def shape(f):
+        return (f["http"], f["errs"], f["codes"], f["msgs"], f["rcount"])
+
+    # `unknown type` family: legs whose ONLY difference is a missing `Unknown type "<X>".` message. One root
+    # cause (the variable-type rule never ran) is what makes 21 core legs and 5 metadata legs one row.
+    missing = {}
+    for plane in ("metadata", "core"):
+        legs = []
+        for leg in sorted(frames):
+            a, b = frames[leg].get(("ref", plane)), frames[leg].get(("port", plane))
+            if not a or not b or shape(a) == shape(b):
+                continue
+            ref_only = [x for x in (a["msgs"] or []) if x not in (b["msgs"] or [])]
+            port_only = [x for x in (b["msgs"] or []) if x not in (a["msgs"] or [])]
+            if len(ref_only) == 1 and ref_only[0].startswith("Unknown type") and not port_only:
+                legs.append((leg, ref_only[0]))
+        missing[plane] = legs
+    tot = sum(len(v) for v in missing.values())
+    types = sorted({re.search(r'Unknown type "([^"]+)"', m).group(1) for _l, m in
+                    missing["metadata"] + missing["core"] if re.search(r'Unknown type "([^"]+)"', m)})
+    rows = [{
+        "key": "frames|unknown-type-rule-never-runs",
+        "state": "CLOSED" if tot == 0 else "OPEN",
+        "note": (f"no same-plane leg differs only by a missing `Unknown type` message any more, so the "
+                 f"variable-type rule ran everywhere it is owed" if tot == 0 else
+                 f"{tot} legs across both planes differ from the reference by exactly ONE validation message - "
+                 f"the `Unknown type \"<X>\".` that the variable-type rule would emit - and nothing else: "
+                 f"metadata {len(missing['metadata'])} legs, core {len(missing['core'])} legs. The names the "
+                 f"reference reports and the port never says: {', '.join(types)}. One rule site, so this is "
+                 f"counted as a single defect rather than one row per leg; the legs are "
+                 f"{', '.join(l for l, _ in (missing['core'] + missing['metadata'])[:8])}"
+                 + (" ..." if tot > 8 else "")),
+        "reference": f"{tot} legs report an Unknown type message the port omits",
+        "port": f"{tot} legs answer one error fewer",
+        "anchor": f"{rel}",
+    }]
+
+    # `Did you mean` wording on refusals the port DOES emit: the frame's envelope matches and only the
+    # suggestion suffix is absent, which a message-count row structurally cannot see.
+    suffix = []
+    for plane in ("metadata", "core"):
+        for leg in sorted(frames):
+            a, b = frames[leg].get(("ref", plane)), frames[leg].get(("port", plane))
+            if not a or not b or shape(a) == shape(b):
+                continue
+            for x in (a["msgs"] or []):
+                if "Did you mean" not in x:
+                    continue
+                stem = x.split(" Did you mean")[0]
+                if stem in (b["msgs"] or []):
+                    suffix.append((plane, leg, x, stem))
+    rows.append({
+        "key": "frames|refusal-suggestion-suffix",
+        "state": "CLOSED" if not suffix else "OPEN-WORDING",
+        "note": (f"every refusal the port emits carries the reference's `Did you mean` suffix on both planes"
+                 if not suffix else
+                 f"{len(suffix)} legs where the port answers the SAME refusal stem as the reference and drops "
+                 f"only the suggestion suffix: "
+                 + "; ".join(f"{plane}/{leg} ref={x[:78]} / port={stem}" for plane, leg, x, stem in suffix[:3])
+                 + (" ..." if len(suffix) > 3 else "")
+                 + ". An envelope-and-count comparison scores these EQUAL, so the suffix is the divergence and "
+                   "not the frame: the frontend renders the suggestion text. The port's "
+                   "`did_you_mean` candidate order also differs from the reference's on the legs where both "
+                   "suggest, which is why this row is wording rather than a closed match once the suffix lands"),
+        "reference": "refusals carry `Did you mean \"A\", \"B\", or \"C\"?`",
+        "port": f"{len(suffix)} refusals answer the stem with no suffix",
+        "anchor": f"{rel}",
+    })
+    return rows
 
 
 def core_breadth_legs():
