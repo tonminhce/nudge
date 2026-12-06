@@ -8074,3 +8074,37 @@ trigger-kind question, dto for the type-shape rows), the UI tier 17 (front-ui), 
 (coverage-census for the scored rows, front-ui-2 for the measured behaviour), app behaviour 14
 (coverage-census), workflow 14 (the Handlebars leg that is still NOT_MEASURED, and three capture dirs
 that hold no tracks), coordinator 1.
+
+### Published measurement after BM001 (`origin/main cf20e757`) - all eight lanes in one batch
+
+BM001 folded every lane tip at once (meta-converge, front-ui, auth-transport, coverage-census,
+dto-field-parity, workflow-tier, field-renderers, front-ui-2), re-spliced the ledger from the merged tree
+and published: `HARNESS_RC=0`, `HARNESS_RESULT_LINES=11`, `HARNESS_REDIS_REFUSALS=0`, `GATE_DONE`,
+`PUSH_RC=0`.
+
+    /metadata      477/477 operations, 569/569 arguments, 92/92 argument order,
+                   4562/4562 DTO fields, 409/409 DTO types
+    core /graphql  534/534, 1296/1296, 268/268, 15226/15226, 534/534
+    route-extra rows: 13   (was 15 at BM6, 14 after BM17, 13 now - the auth lane's removals are landing)
+
+Ledger inventory in the published tree: **302 scored rows, 158 open** - `PR-*` 36 open, `KS-*` 31,
+`CC-*` 22, `MO-*` 15, `UI-*` 15, `FO-*` 14, `WF-*` 14, `DT-*` 10, `CO-*` 1. The count keeps rising
+because the tiers keep BECOMING countable - the dto lane's type-shape rows (`DT-*`) and the UI tier's
+rows are now in the ledger for the first time. Nothing here is a regression: the two api planes have
+been at 100% on every column since BM12 and the route-extra count is falling as the auth lane removes
+registrations.
+
+Where the remaining 158 sit, and who owns each:
+- `PR-*` 36 - row-level permission rules: coverage-census for the rule semantics, meta-converge for the
+  `recordPermissions` resolver that answers one empty list for every target (so the 100-target cap and
+  the UUID coercions never run), front-ui for the merge-gate consumer that turns `None` into a refusal;
+- `KS-*` 31 - hotkeys: seventeen bindings the reference registers and the port does not, five bound but
+  absent from the help modal, front-ui-2 owns the file;
+- `CC-*` 22 - the prose state cells and the duplicated ids (front-ui), the MCP_TOOL ceiling (workflow),
+  the type-shape rows (dto);
+- `MO-*` 15 and `FO-*` 14 - motion and app behaviour, coverage-census's scored rows with front-ui's
+  behavioural captures;
+- `UI-*` 15 and `DT-*` 10 - the UI tier and the dto type shapes, both newly counted;
+- `WF-*` 14 - the Handlebars variable-resolution leg that is still `NOT_MEASURED`, three capture dirs
+  that hold no tracks, and the trigger-kind question;
+- `CO-*` 1 - the coordinator's own.
